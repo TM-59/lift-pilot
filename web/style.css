@@ -58,14 +58,14 @@
     color: inherit;
     text-underline-offset: 4px;
   }
+  input {
+    accent-color: var(--accent);
+  }
   button:focus-visible,
   a:focus-visible,
   input:focus-visible {
     outline: 3px solid #a96e30;
     outline-offset: 4px;
-  }
-  input {
-    accent-color: var(--accent);
   }
   .topbar,
   main,
@@ -333,6 +333,10 @@
     padding: 0 15px;
     border-right: 1px solid var(--line);
   }
+  .pl-readouts div {
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 6px;
+  }
   .telemetry > div:last-child {
     border: 0;
   }
@@ -470,6 +474,26 @@
     padding: 10px 0;
     border-radius: 0;
   }
+  .chart-panel > p {
+    font-size: 14px;
+    color: var(--muted);
+    margin: 4px 0;
+  }
+  .ferry-brief p {
+    margin: 8px 0;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .pl-head > p {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--muted);
+    margin: 0;
+    max-width: 560px;
+  }
+  .guide p + p {
+    margin-top: 3px;
+  }
   .experiment p:last-child {
     font-size: 14px;
     line-height: 1.6;
@@ -516,11 +540,6 @@
     display: block;
     width: 100%;
     aspect-ratio: 1080 / 280;
-  }
-  .chart-panel > p {
-    font-size: 14px;
-    color: var(--muted);
-    margin: 4px 0;
   }
   .force-panel {
     padding: 8px 0;
@@ -615,11 +634,6 @@
   body[data-mode="ferry"] .ferry-brief {
     display: block;
   }
-  .ferry-brief p {
-    margin: 8px 0;
-    font-size: 14px;
-    line-height: 1.5;
-  }
   .ferry-brief #hop-name {
     font-weight: 700;
     letter-spacing: 1px;
@@ -639,6 +653,12 @@
     align-items: flex-start;
     gap: 4px;
     background: linear-gradient(90deg, #f6f5eef5 40%, #f6f5eecc);
+  }
+  #story-text p {
+    margin: 0 0 10px;
+    font-size: 15px;
+    line-height: 1.55;
+    max-width: 64ch;
   }
   #welcome > p:not(.eyebrow) {
     margin: 0 0 12px;
@@ -747,22 +767,6 @@
   .pl-head h2 em {
     color: var(--accent);
   }
-  .pl-head > p {
-    font-size: 15px;
-    line-height: 1.7;
-    color: var(--muted);
-    margin: 0;
-    max-width: 560px;
-  }
-  .guide p + p {
-    margin-top: 3px;
-  }
-  #story-text p {
-    margin: 0 0 10px;
-    font-size: 15px;
-    line-height: 1.55;
-    max-width: 64ch;
-  }
   .pl-grid {
     display: grid;
     grid-template-columns: 320px minmax(0, 1fr);
@@ -819,10 +823,6 @@
     margin: 0;
     display: grid;
     gap: 8px;
-  }
-  .pl-readouts div {
-    border-bottom: 1px solid var(--line);
-    padding-bottom: 6px;
   }
   .pl-readouts dt {
     font-size: 14px;
