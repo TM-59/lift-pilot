@@ -372,6 +372,7 @@
   }
   .g-low {
     margin-left: auto;
+    white-space: nowrap;
     padding: 0 6px;
     border-radius: 3px;
     background: #8a4b12;
