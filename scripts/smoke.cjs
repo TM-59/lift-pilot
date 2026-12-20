@@ -849,6 +849,35 @@ async function practiceCheck(browser, origin, track) {
     }
     const done = await snapshot(page);
     check(done.practice === 4 && done.guide.tone === 'coach', `${name}: practice done`);
+    // Read once in this page (#73): a new approach has no practice; the how-to dialog starts it again; it can be skipped.
+    await page.locator('#reset').click();
+    await page.locator('#toggle').click();
+    await page.clock.runFor(5000);
+    const again = await snapshot(page);
+    check(again.practice === 4 && again.guide.tone !== 'coach', `${name}: practice not repeated`);
+    await page.locator('#howto-open').click();
+    check(
+      (await page.locator('#howto').isVisible()) && (await page.locator('#howto li').count()) === 6,
+      `${name}: the how-to-play page opens`,
+    );
+    await page.locator('#howto-practice').click();
+    const redo = await snapshot(page);
+    check(
+      !(await page.locator('#howto').isVisible()) &&
+        redo.practice === 0 &&
+        redo.guide.target === 'up' &&
+        (await page.locator('#coach-skip').isVisible()),
+      `${name}: practise again restarts the steps`,
+    );
+    await page.locator('#coach-skip').click();
+    const skipped = await snapshot(page);
+    check(
+      skipped.practice === 5 &&
+        skipped.guide.tone !== 'coach' &&
+        !(await page.locator('#coach-skip').isVisible()) &&
+        (await page.evaluate(() => localStorage.length + sessionStorage.length)) === 0,
+      `${name}: the practice can be skipped and nothing is stored`,
+    );
     out[name] = { lang, asked: asked.join(' ') };
     await ctx.close();
   }
