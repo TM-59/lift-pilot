@@ -28,7 +28,7 @@
       <div class="scene">
         <canvas id="scene" width="1080" height="470" role="img" aria-label="Illustrated flight view. Altitude and distance are on the measured plot below."></canvas>
         <div class="scene-label"><span id="status" role="status">Loading the flight model…</span><small id="scene-caption">Illustrated landscape · schematic ground line</small></div>
-        <div class="alerts"><div id="low" hidden>LOW — you won't make the strip at this glide</div>
+        <div class="alerts"><div id="low" hidden data-i18n="alert.low">LOW — you won't make the strip at this glide</div>
           <div id="stall" hidden>STALL — reduce angle of attack</div></div>
         <div id="banner" hidden></div>
         <div id="cheer" hidden aria-live="polite"><div class="cheer-rays" aria-hidden="true"></div><div class="cheer-bits" aria-hidden="true"></div><p class="cheer-word"></p><p class="cheer-sub"></p></div>
@@ -63,11 +63,11 @@
         <div><span>SINK RATE ↓</span><strong id="sink">—</strong><small>m/s</small><small class="note">under 2 m/s to land</small></div>
         <div><span>LIFT / DRAG</span><strong id="ld">—</strong><small>ratio</small><small class="note">m forward per m down</small></div>
       </section>
-      <section class="telemetry ferry-only" id="ferry-telemetry" aria-label="Ferry instruments">
-        <div><span>TO THE STRIP</span><strong id="f-strip">—</strong><small>km</small></div>
-        <div id="glide-cell"><span>GLIDE NEEDED / MADE</span><strong id="f-glide">—</strong><small class="note">m forward per m down · LOW when needed &gt; made</small></div>
-        <div><span>BATTERY</span><strong id="f-charge">—</strong><small id="f-charge-unit">s of motor</small></div>
-        <div><span>ALTITUDE · AIRSPEED</span><strong id="f-height">—</strong><small id="f-speed">—</small></div>
+      <section class="telemetry ferry-only" id="ferry-telemetry" aria-label="Ferry instruments" data-i18n-label="ftel.label">
+        <div><span data-i18n="ftel.strip">TO THE STRIP</span><strong id="f-strip">—</strong><small>km</small></div>
+        <div id="glide-cell"><span data-i18n="ftel.glide">GLIDE NEEDED / MADE</span><strong id="f-glide">—</strong><small class="note" data-i18n="ftel.glideNote">m forward per m down · LOW when needed &gt; made</small></div>
+        <div><span data-i18n="ftel.battery">BATTERY</span><strong id="f-charge">—</strong><small id="f-charge-unit">s of motor</small></div>
+        <div><span data-i18n="ftel.height">ALTITUDE · AIRSPEED</span><strong id="f-height">—</strong><small id="f-speed">—</small></div>
       </section>
     </section>
     <aside class="control-panel" aria-label="Flight controls">
