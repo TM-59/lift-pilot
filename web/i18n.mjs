@@ -61,6 +61,14 @@ export const DICT = {
     'first.strip': 'Strip {len} m long (the first was 600 m): less room to stop on.',
     'first.choice':
       'A choice: it changes the hops ahead. Nothing is picked for you — read, then choose.',
+    'plab.title': 'HOW TO READ THIS LABORATORY',
+    'plab.model':
+      'A second model: a rigid body with a pitch attitude and a pitch rate. The flight above is a point mass; the two are never combined.',
+    'plab.margin': 'Move the centre of gravity (static margin).',
+    'plab.step': 'Step the elevator.',
+    'plab.read':
+      'Read the middle chart to the end: α in ° and pitch rate q in °/s against time t in s.',
+    'plab.kick': 'Kick the nose and compare the eigenvalues on the right.',
   },
   ja: {
     'lang.switch': 'English',
