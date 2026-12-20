@@ -69,6 +69,23 @@ export const DICT = {
     'plab.read':
       'Read the middle chart to the end: α in ° and pitch rate q in °/s against time t in s.',
     'plab.kick': 'Kick the nose and compare the eigenvalues on the right.',
+    'coach.skip': 'Skip the practice',
+    'howto.open': 'How to play',
+    'howto.title': 'How to play',
+    'howto.nose':
+      'Nose: + / W raises it, − / S lowers it. It sets the angle of attack α, and α follows over about a second.',
+    'howto.motor':
+      'Motor: Motor 100% / R climbs while the battery lasts, Motor 0% / F glides. P pauses, M mutes the music.',
+    'howto.land': 'Landing: touch down on the ochre strip with a sink under 2 m/s.',
+    'howto.ferry':
+      'The last ferry: five hops. The gauge in the corner shows the strip, the battery and LOW (the glide needed is steeper than the glide made).',
+    'howto.demo':
+      'Experiments fly themselves with the controls locked; they are not your landings.',
+    'howto.pitch':
+      'Pitch laboratory: a separate rigid-body model. Move the centre of gravity, step the elevator, read α and q against time.',
+    'howto.note': 'Nothing here is saved: a new page starts the practice again.',
+    'howto.practice': 'Practise the controls again',
+    'howto.close': 'Close',
   },
   ja: {
     'lang.switch': 'English',
@@ -123,6 +140,22 @@ export const DICT = {
     'plab.step': '昇降舵をステップで切る。',
     'plab.read': '真ん中の図を最後まで読む: 時間 t [s] に対する迎角 α [°] とピッチ角速度 q [°/s]。',
     'plab.kick': '機首を蹴り、右の図の固有値と比べる。',
+    'coach.skip': '練習を飛ばす',
+    'howto.open': '遊び方',
+    'howto.title': '遊び方',
+    'howto.nose':
+      '機首: + / W で上げ、− / S で下げる。決めるのは迎角 α で、α は 1 秒ほどかけて追う。',
+    'howto.motor':
+      'モーター: モーター 100% / R で電池のある間上る。モーター 0% / F で滑空。P で一時停止、M で音楽を消す。',
+    'howto.land': '着陸: 黄土色の滑走路に、沈下 2 m/s 未満で接地する。',
+    'howto.ferry':
+      '最後のフェリー: 5 区間。隅の計器が滑走路・電池・LOW(要る滑空が今の滑空より急)を示す。',
+    'howto.demo': '実験は操作をロックして自動で飛ぶ。あなたの着陸ではない。',
+    'howto.pitch':
+      'pitch laboratory: 別の剛体のモデル。重心を動かし、昇降舵を切り、時間に対する α と q を読む。',
+    'howto.note': 'ここでは何も保存しない。新しいページでは練習がまた始まる。',
+    'howto.practice': '操作の練習をもう一度',
+    'howto.close': '閉じる',
   },
 };
 
