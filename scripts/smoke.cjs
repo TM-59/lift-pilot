@@ -893,6 +893,14 @@ async function practiceCheck(browser, origin, track) {
  */
 async function langCheck(browser, origin, track) {
   fs.mkdirSync('build/lang-shots', { recursive: true });
+  // Every key has both languages: an English-only or Japanese-only entry is an untranslated or lost text.
+  const { DICT } = await import(pathToFileURL(path.resolve('web/i18n.mjs')).href);
+  const en = Object.keys(DICT.en),
+    ja = Object.keys(DICT.ja);
+  check(
+    en.length === ja.length && en.every((key) => key in DICT.ja),
+    `the dictionary pairs every key: en only ${en.filter((k) => !(k in DICT.ja))}, ja only ${ja.filter((k) => !(k in DICT.en))}`,
+  );
   /** @type {Record<string, object>} */
   const out = {};
   /** @type {[string, { width: number, height: number }][]} */
