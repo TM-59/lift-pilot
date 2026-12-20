@@ -408,6 +408,16 @@ async function flyFerry(context, origin, track, path) {
   if (path.shots) fs.mkdirSync('build/cheer-shots', { recursive: true });
   while (frames++ < 6000) {
     snap = await snapshot(page);
+    if (snap.firstShown) {
+      // What is new on this hop (#71): read, then "Got it" (the flight is not held meanwhile).
+      if (path.shots && !cheerShots.has(`first-${snap.hop}`)) {
+        cheerShots.add(`first-${snap.hop}`);
+        await page
+          .locator('.scene')
+          .screenshot({ path: `build/cheer-shots/first-${snap.hop + 1}.jpg`, type: 'jpeg' });
+      }
+      await page.locator('#first-ok').click();
+    }
     const moment = snap.cheerLog[snap.cheerLog.length - 1];
     if (path.shots && snap.cheerShown && moment && !cheerShots.has(moment.kind)) {
       cheerShots.add(moment.kind);
@@ -508,6 +518,14 @@ async function flyFerry(context, origin, track, path) {
     ),
     'heavy scenes open with a quiet landing mark',
   );
+  // The first appearances (#71): the approach and the battery on the first hop, each condition once, one choice hint.
+  check(
+    snap.firstLog[0] === 'approach' &&
+      snap.firstLog[1] === 'battery' &&
+      new Set(snap.firstLog).size === snap.firstLog.length &&
+      snap.firstLog.includes('choice'),
+    `first appearances explained once: ${snap.firstLog.join(',')}`,
+  );
   const ending = path.mill === 0 ? 'reading glasses' : 'logbook under your arm';
   check((snap.sceneText ?? '').includes(ending), `ending for mill=${path.mill}`);
   check(snap.pulled === path.mill && snap.route === path.weir, 'choices reached C');
@@ -520,6 +538,7 @@ async function flyFerry(context, origin, track, path) {
     trailered: snap.trailered,
     low: +snap.low.toFixed(1),
     moments: snap.cheerLog.map((c) => `${c.kind}:${c.hop}`).join(' '),
+    firsts: snap.firstLog.join(' '),
   };
   await page.getByRole('button', { name: 'Start again' }).click();
   check((await snapshot(page)).sceneId === 'hangar', 'start again returns to the hangar');
