@@ -443,6 +443,7 @@
   }
   .g-low {
     margin-left: auto;
+    white-space: nowrap;
     padding: 0 6px;
     border-radius: 3px;
     background: #8a4b12;
@@ -606,6 +607,12 @@
   }
   .scene[data-stall="true"] {
     box-shadow: inset 0 0 0 6px #b23a22;
+  }
+  /* Japanese glyphs are thin in the serif fallback: a heavy sans face, a shadow and no stroke keep them solid. */
+  html[lang="ja"] #cheer .cheer-word {
+    font-family: system-ui, sans-serif;
+    font-weight: 900;
+    -webkit-text-stroke: 0;
   }
   @keyframes cheer-fade {
     0% {
