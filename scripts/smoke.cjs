@@ -385,6 +385,7 @@ async function flyFerry(context, origin, track, path) {
     /** @type {string[]} */
     quietAfter = [];
   let shot = false,
+    gaugeSeen = false,
     frames = 0;
   /** @type {Set<string>} the landing moments already photographed (#66) */
   const cheerShots = new Set();
@@ -409,7 +410,18 @@ async function flyFerry(context, origin, track, path) {
         );
         if (path.shots && id === 'mill') await capture(page, 'ferry-mill');
       }
-      if (id === 'coast') break;
+      if (id === 'coast') {
+        // The yard (#68): every hop and the totals, written plainly.
+        check(
+          (await page.locator('#story-result li').count()) === 5 &&
+            /arrives (with|without) her motor/.test(
+              (await page.locator('#story-result').textContent()) ?? '',
+            ) &&
+            (await page.locator('#story-result').evaluate((el) => el.classList.contains('quiet'))),
+          'the yard lists the five hops and the motor, quietly',
+        );
+        break;
+      }
       const option = id === 'weir' ? path.weir : id === 'mill' ? path.mill : 0;
       await page.locator('#story-options button').nth(option).click();
       if (HEAVY.includes(id)) {
@@ -430,6 +442,16 @@ async function flyFerry(context, origin, track, path) {
       (await page.locator('#throttle').isEnabled())
     )
       await page.locator('#throttle').fill(throttle);
+    if (!gaugeSeen && snap.hop === 0 && snap.x > 600) {
+      // The approach gauge (#67): in the corner, the same distance as the instruments below.
+      gaugeSeen = true;
+      check(
+        (await page.locator('#gauge').isVisible()) &&
+          (await page.locator('#g-dist').textContent()) ===
+            (await page.locator('#f-strip').textContent()),
+        'the approach gauge shows the C distance to the strip',
+      );
+    }
     if (path.shots && !shot && snap.hop === 1 && snap.x > 1200) {
       shot = true;
       await capture(page, 'ferry-flight');
@@ -456,6 +478,12 @@ async function flyFerry(context, origin, track, path) {
     snap.cheerLog.filter((c) => c.kind === 'out' || c.kind === 'trailer').length ===
       snap.outlandings,
     'every outlanding has its moment',
+  );
+  check(
+    snap.hopLog.length === 5 &&
+      snap.hopLog.reduce((a, r) => a + r.outs, 0) === snap.outlandings &&
+      snap.hopLog.every((r, i) => r.hop === i + 1),
+    'five hop results that add up to the C outlandings',
   );
   check(
     // buyer follows the orchard scene (src/ferry.c ferry_answer); mill and doors open on landing.
