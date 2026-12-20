@@ -138,7 +138,9 @@
   #lang {
     min-height: 44px;
     min-width: 44px;
-    padding: 0 12px;
+    padding: 0 10px;
+    white-space: nowrap;
+    flex: none;
     font-size: 14px;
     font-weight: 700;
   }
