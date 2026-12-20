@@ -250,6 +250,11 @@
   .guide[data-tone="coach"] .guide-key {
     color: #8a5a12;
   }
+  #coach-skip {
+    margin-top: 6px;
+    min-height: 44px;
+    padding: 0 12px;
+  }
   /* The trimmed-landing demonstration (#70): the controls say they are locked. */
   .demo-lock {
     display: none;
@@ -1332,6 +1337,50 @@
   }
   #story-result p:last-child {
     margin: 6px 0 0;
+  }
+  /* How to play (#73): a dialog opened from the header, never stored. */
+  #howto-open {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: 50%;
+    font-weight: 700;
+    flex: none;
+  }
+  #howto {
+    max-width: min(560px, calc(100vw - 32px));
+    padding: 18px 20px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #fffef7;
+    color: var(--ink);
+    font-size: 15px;
+  }
+  #howto::backdrop {
+    background: rgb(20 42 44 / 0.45);
+  }
+  #howto h2 {
+    margin: 0 0 8px;
+  }
+  #howto ul {
+    padding-left: 20px;
+  }
+  #howto li {
+    margin: 0 0 6px;
+  }
+  #howto .howto-button {
+    padding: 0 14px;
+  }
+  .howto-note {
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .howto-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-end;
   }
   @media (max-width: 1000px) {
     .pl-grid {

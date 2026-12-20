@@ -896,7 +896,7 @@ function advancePractice() {
 }
 /** @returns {{ goal: string, next: string, tone: string, target: string | null } | null} */
 function practiceStep() {
-  if (!state || state.stall || practice.step < 0) return null;
+  if (!state || state.stall || practice.step < 0 || practice.step > 4) return null;
   const deg = (/** @type {number} */ r) => (r * radToDeg).toFixed(1);
   if (practice.step < 4)
     return {
@@ -967,6 +967,23 @@ function markFirst(keys) {
 $('first-ok').addEventListener('click', () => {
   $('first').hidden = true;
   markFirst([]);
+  render();
+});
+
+// ------------------------------------------------------------------ how to play, skip and practise again (#73 B5)
+// The practice can be skipped from the guide; the how-to-play dialog can be opened at any time and starts the
+// practice again (on the next manual start, or now if a manual approach is flying). Step 5 = skipped. Memory only.
+$('coach-skip').addEventListener('click', () => {
+  practice.step = 5;
+  render();
+});
+const howto = $as('howto', HTMLDialogElement);
+$('howto-open').addEventListener('click', () => howto.showModal());
+$('howto-close').addEventListener('click', () => howto.close());
+$('howto-practice').addEventListener('click', () => {
+  practice.step = state && !ferry && state.mode === 0 && !paused && !done() ? 0 : -1;
+  if (state) practice.base = state.command;
+  howto.close();
   render();
 });
 
@@ -1324,6 +1341,7 @@ function renderGuide() {
   if (g.goal !== guideNow.goal) $('goal-line').textContent = g.goal;
   if (g.next !== guideNow.next) $('next-step').textContent = g.next;
   $('guide').dataset.tone = g.tone;
+  $('coach-skip').hidden = !(g.tone === 'coach' && practice.step < 4);
   const el = targetElement(g.target);
   document.querySelectorAll('.next-target').forEach((old) => {
     if (old !== el) old.classList.remove('next-target');
