@@ -1,5 +1,5 @@
 import { BgmPlayer, cue } from './bgm.mjs';
-import { firstLang, lang, missing, onLang, setLang } from './i18n.mjs';
+import { firstLang, lang, missing, onLang, setLang, t } from './i18n.mjs';
 import createFlight from './physics.mjs';
 
 /* Only presentation and input live here. Every state value, integration step and story number is C. */
@@ -91,6 +91,7 @@ const ferryNames = [
   'trailered',
   'outHop',
 ];
+const sceneBox = $('scene').parentElement ?? document.body;
 const scene = $as('scene', HTMLCanvasElement),
   plot = $as('plot', HTMLCanvasElement);
 const sky = new Image(),
@@ -303,6 +304,7 @@ function syncControls() {
 }
 function reset(mode = 0, run = false) {
   setMode(false);
+  hideCheer();
   core()._lp_reset(mode);
   state = read();
   paused = !run;
@@ -318,6 +320,8 @@ function reset(mode = 0, run = false) {
 function startFerry() {
   setMode(true);
   core()._fw_reset();
+  cheerLog.length = 0;
+  hideCheer();
   command = 4;
   throttle = 0;
   heavyLog.length = 0;
@@ -786,6 +790,63 @@ function renderFerry() {
   $('experiment-note').textContent =
     'The flight laboratory and its experiments are still here; choosing one leaves the ferry.';
 }
+// ------------------------------------------------------------------ the moment of landing (#66 A1, docs/celebration.md)
+// Read from the C ferry after a tick; nothing here changes a flight value. A strip made with the C "strip made"
+// banner fills the view; a landing into a heavy scene or the ending is only marked quietly (the C ferry raises no
+// banner there, src/ferry.c clear_hop). Outlandings and the trailer are big but not festive.
+/** @type {Record<CheerKind, number>} how long each moment holds the view, in ms */
+const CHEER_MS = { made: 1800, out: 1400, trailer: 1600, landed: 1200 };
+/** @type {CheerEntry[]} */
+const cheerLog = [];
+let cheerTimer = 0;
+// Paper bits for a strip made: fixed positions from the index (the page has no random numbers).
+$('cheer')
+  .querySelector('.cheer-bits')
+  ?.append(
+    ...Array.from({ length: 36 }, (_, i) => {
+      const bit = document.createElement('i');
+      bit.style.setProperty('--x', `${(i * 37) % 100}%`);
+      bit.style.setProperty('--d', `${(i % 6) * 0.06}s`);
+      bit.style.setProperty('--r', `${(i * 47) % 360}deg`);
+      bit.style.setProperty('--h', ['#e9b949', '#336960', '#f6f5ee', '#c9643b'][i % 4]);
+      return bit;
+    }),
+  );
+/**
+ * What the tick that changed the hop or the outlandings was, from the values before it.
+ * @param {number} hop
+ * @param {number} outs
+ * @param {number} trailered
+ * @returns {CheerKind}
+ */
+function landingKind(hop, outs, trailered) {
+  if (!state) return 'landed';
+  if (state.trailered !== trailered) return 'trailer';
+  if (state.hop !== hop) return state.banner === 1 ? 'made' : 'landed';
+  return state.outlandings !== outs ? 'out' : 'landed';
+}
+/** @param {CheerKind} kind */
+function cheer(kind) {
+  if (!state) return;
+  const box = $('cheer'),
+    hop = kind === 'out' ? state.hop + 1 : state.hop;
+  box.dataset.kind = kind;
+  box.querySelector('.cheer-word')?.replaceChildren(t(`cheer.${kind}`));
+  box.querySelector('.cheer-sub')?.replaceChildren(t(`cheer.${kind}Sub`, { hop, n: state.outHop }));
+  box.classList.remove('play');
+  box.hidden = false;
+  void box.offsetWidth;
+  box.classList.add('play');
+  clearTimeout(cheerTimer);
+  cheerTimer = window.setTimeout(hideCheer, CHEER_MS[kind]);
+  cheerLog.push({ kind, hop, scene: inScene() ? SCENES[state.scene].id : null });
+}
+function hideCheer() {
+  clearTimeout(cheerTimer);
+  $('cheer').hidden = true;
+  $('cheer').classList.remove('play');
+}
+
 // ------------------------------------------------------------------ the goal and the next step (bug #10)
 // Words only, from the C state already read. The same strings fill #goal-line / #next-step and are returned by
 // __tmGate.objective() / hint(). `target` names the control the next step asks for; it is outlined on screen.
@@ -1089,6 +1150,8 @@ function render() {
   $('alpha').textContent = `${(state.alpha * radToDeg).toFixed(1)}°`;
   $('gamma').textContent = `${(state.gamma * radToDeg).toFixed(1)}°`;
   $('stall').hidden = Boolean(!state.stall || inScene());
+  // A stall in the ferry holds the edge of the view (red band) for as long as it lasts.
+  sceneBox.dataset.stall = String(Boolean(ferry && state.stall && !inScene() && !done()));
   $('toggle').setAttribute('aria-pressed', String(!paused));
   $as('toggle', HTMLButtonElement).disabled = Boolean(inScene());
   syncControls();
@@ -1112,6 +1175,8 @@ function render() {
         bannerShown: !$('banner').hidden,
         bannerText: $('banner').textContent,
         heavyLog: heavyLog.map((h) => ({ ...h })),
+        cheerLog: cheerLog.map((c) => ({ ...c })),
+        cheerShown: !$('cheer').hidden,
         welcome: !$('welcome').hidden,
         lang: lang(),
         untranslated: missing('ja').length,
@@ -1138,12 +1203,14 @@ function frame(timestamp) {
     while (accumulator >= 0.02 && !done() && !inScene()) {
       if (ferry) {
         const outs = state.outlandings,
-          hop = state.hop;
+          hop = state.hop,
+          trailered = state.trailered;
         engine._fw_tick(1, command, throttle);
         state = read();
         if (state.outlandings !== outs || state.hop !== hop) {
           samples = [{ ...state }];
           sampleTime = state.time;
+          cheer(landingKind(hop, outs, trailered));
         }
       } else {
         engine._lp_step(1);
