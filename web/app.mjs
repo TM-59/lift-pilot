@@ -1132,7 +1132,10 @@ function guide() {
     if (done())
       return {
         goal,
-        next: 'Done. Tap “Fly again” to fly the approach yourself.',
+        next:
+          state.mode === 1
+            ? t('demo.landed')
+            : 'Done. Tap “Fly again” to fly the approach yourself.',
         tone: 'ok',
         target: 'toggle',
       };
@@ -1145,7 +1148,10 @@ function guide() {
       };
     return {
       goal,
-      next: 'Controls are locked; watch the chart below the view.',
+      next:
+        state.mode === 1
+          ? t('demo.flying')
+          : 'Controls are locked; watch the chart below the view.',
       tone: 'ok',
       target: null,
     };
@@ -1276,7 +1282,9 @@ function render() {
         state.status === 2
           ? 'Hard landing — reset to try again'
           : state.onRunway
-            ? 'Gentle landing · on runway'
+            ? state.mode === 1
+              ? t('demo.status')
+              : 'Gentle landing · on runway'
             : 'Gentle touchdown · off runway';
     else if (done()) label = 'Observation complete · 120 s';
     $('status').textContent = label;
@@ -1305,6 +1313,8 @@ function render() {
   $('toggle').setAttribute('aria-pressed', String(!paused));
   $as('toggle', HTMLButtonElement).disabled = Boolean(inScene());
   syncControls();
+  advancePractice();
+  document.body.dataset.demo = String(Boolean(!ferry && state.mode !== 0 && !done()));
   renderGuide();
   drawScene();
   drawPlot();

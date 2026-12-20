@@ -43,6 +43,11 @@ export const DICT = {
     'coach.glide': 'Motor 0% (or F): back to a glide.',
     'coach.doneGoal': 'All four controls used once.',
     'coach.done': 'Now land gently on the runway: sink under 2 m/s.',
+    'demo.lock': 'LOCKED · demonstration',
+    'demo.flying': 'The demonstration flies itself: 4° and motor off. Your controls are locked.',
+    'demo.landed':
+      'That was the demonstration, not your landing. Tap “Fly again” to fly it yourself.',
+    'demo.status': 'Demonstration landed · on runway',
   },
   ja: {
     'lang.switch': 'English',
@@ -75,6 +80,10 @@ export const DICT = {
     'coach.glide': 'モーター 0% (か F): 滑空に戻る。',
     'coach.doneGoal': '4 つの操作を 1 回ずつ使った。',
     'coach.done': 'あとは滑走路へ静かに着陸: 沈下 2 m/s 未満。',
+    'demo.lock': '操作ロック · 実演中',
+    'demo.flying': '実演は自動で飛ぶ: 迎角 4°・モーター停止。操作はロックされている。',
+    'demo.landed': '今のは実演で、あなたの着陸ではない。「Fly again」で自分で飛ぶ。',
+    'demo.status': '実演の着陸 · 滑走路の上',
   },
 };
 

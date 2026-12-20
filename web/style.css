@@ -250,6 +250,21 @@
   .guide[data-tone="coach"] .guide-key {
     color: #8a5a12;
   }
+  /* The trimmed-landing demonstration (#70): the controls say they are locked. */
+  .demo-lock {
+    display: none;
+    margin: 0 0 10px;
+    padding: 6px 10px;
+    border-radius: 4px;
+    background: #44534f;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+  body[data-demo="true"] .demo-lock {
+    display: block;
+  }
   /* The control the next step names. */
   .next-target {
     outline: 3px solid #c98a2e;
