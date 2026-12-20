@@ -1186,6 +1186,52 @@
   .pl-legend .re {
     background: #8b958f;
   }
+  /* The end of a hop and the totals at the yard (#68 A3). */
+  #story-result {
+    margin: 4px 0 12px;
+    padding: 8px 12px;
+    border-left: 6px solid var(--accent);
+    background: #eef3ee;
+    font-size: 14px;
+  }
+  #story-result.quiet {
+    border-left-color: #6d7774;
+    background: #f1f0ea;
+  }
+  /* The heavy scenes are dark: the record keeps their colours and only a grey edge. */
+  #story.heavy #story-result.quiet {
+    border-left-color: #8d9794;
+    background: rgb(255 255 255 / 0.07);
+  }
+  #story-result ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  #story-result li {
+    display: flex;
+    gap: 8px;
+    padding: 2px 0;
+  }
+  #story-result .r-mark {
+    width: 18px;
+    font-style: normal;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  #story-result.quiet .r-mark {
+    color: #6d7774;
+  }
+  #story.heavy #story-result .r-mark {
+    color: #c9d2cf;
+  }
+  #story-result .result-head {
+    margin: 0 0 4px;
+    font-weight: 700;
+  }
+  #story-result p:last-child {
+    margin: 6px 0 0;
+  }
   @media (max-width: 1000px) {
     .pl-grid {
       grid-template-columns: 1fr;
@@ -1332,6 +1378,10 @@
       bottom: 8px;
       max-width: 88%;
     }
+    /* The approach gauge holds the bottom right corner in the ferry (#67). */
+    body[data-mode="ferry"] .alerts {
+      max-width: calc(100% - 170px);
+    }
     .telemetry {
       grid-template-columns: repeat(2, 1fr);
       gap: 12px 0;
@@ -1421,10 +1471,6 @@
     }
     .view-corner {
       display: none;
-    }
-    /* The approach gauge holds the bottom right corner in the ferry (#67). */
-    body[data-mode="ferry"] .alerts {
-      max-width: calc(100% - 170px);
     }
     .telemetry {
       grid-template-columns: repeat(2, 1fr);
