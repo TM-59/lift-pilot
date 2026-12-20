@@ -124,6 +124,7 @@ const notes = [
 
 // ------------------------------------------------------------------ the last ferry: words
 // Scenes open where the C ferry says (src/ferry.c); the words live here. Index = FS_* in src/ferry.h.
+// The hop routes and strip names are hop.N / dest.N in web/i18n.mjs (#75).
 const SCENES = [
   {
     id: 'hangar',
@@ -255,13 +256,6 @@ const SCENES = [
     ],
     options: ['Start again'],
   },
-];
-const HOPS = [
-  'Upper Field to Weir Strip',
-  'Weir Strip to Orchard Strip',
-  'Orchard Strip to Mill Strip',
-  'Mill Strip to Ferry Point',
-  "Ferry Point to the breaker's yard",
 ];
 
 // ------------------------------------------------------------------ state and modes
@@ -622,7 +616,11 @@ function drawScene() {
     );
   } else if (ferry && runwayX >= w) {
     ctx.fillStyle = '#203b3b';
-    ctx.fillText(`STRIP ${((runway - state.x) / 1000).toFixed(1)} km →`, w - 140, ground + 20);
+    ctx.fillText(
+      t('ferry.canvasStrip', { km: ((runway - state.x) / 1000).toFixed(1) }),
+      w - 140,
+      ground + 20,
+    );
   }
   const spriteW = Math.min(w * 0.38, 310),
     spriteH = (spriteW * glider.naturalHeight) / glider.naturalWidth;
@@ -754,62 +752,66 @@ function renderFerry() {
   if (!state) return;
   const hop = Math.min(state.hop, 4),
     arrived = state.hop >= 5;
-  $('mode-name').textContent = 'THE LAST FERRY';
-  $('controls-eyebrow').textContent = 'THE LAST FERRY';
-  $('controls-title').innerHTML = 'Five hops.<br>Height first.';
-  $('hop-name').textContent = arrived ? 'ARRIVED' : `HOP ${hop + 1} / 5 · ${HOPS[hop]}`;
+  $('mode-name').textContent = t('ferry.name');
+  $('controls-eyebrow').textContent = t('ferry.name');
+  $('controls-title').replaceChildren(
+    t('ferry.title1'),
+    document.createElement('br'),
+    t('ferry.title2'),
+  );
+  $('hop-name').textContent = arrived
+    ? t('ferry.arrived')
+    : t('ferry.hopName', { n: hop + 1, route: t(`hop.${hop}`) });
   const air = [];
-  if (state.wind < 0) air.push(`wind ${(-state.wind).toFixed(0)} m/s on the nose`);
-  if (state.airLift < 0) air.push(`air sinking ${(-state.airLift).toFixed(2)} m/s`);
+  if (state.wind < 0) air.push(t('ferry.wind', { w: (-state.wind).toFixed(0) }));
+  if (state.airLift < 0) air.push(t('ferry.sink', { a: (-state.airLift).toFixed(2) }));
   $('hop-air').textContent = arrived
     ? ''
-    : `Strip ${state.length.toFixed(0)} m long · ${air.length ? air.join(' · ') : 'still air'}` +
-      (state.motor ? '' : ' · no motor');
+    : `${t('ferry.strip', { len: state.length.toFixed(0) })} · ${air.length ? air.join(' · ') : t('ferry.still')}` +
+      (state.motor ? '' : ` · ${t('gauge.noMotor')}`);
   $('hop-tally').textContent =
-    `Outlandings ${state.outlandings}` +
-    (state.outHop ? ` (this hop ${state.outHop} of 3; the third goes by trailer)` : '');
+    t('ferry.outs', { n: state.outlandings }) +
+    (state.outHop ? t('ferry.outHop', { n: state.outHop }) : '');
   const toStrip = Math.max(0, state.strip - state.x);
   $('f-strip').textContent = (toStrip / 1000).toFixed(2);
   const over = state.x >= state.strip;
   $('f-glide').textContent = over
-    ? 'over the strip'
+    ? t('ferry.over')
     : `1:${state.need.toFixed(0)} / 1:${Math.min(state.making, 60).toFixed(0)}`;
   $('glide-cell').dataset.low = String(Boolean(state.lowOn));
   $('f-charge').textContent = state.motor ? state.charge.toFixed(0) : '—';
-  $('f-charge-unit').textContent = state.motor ? 's of motor' : 'no motor';
+  $('f-charge-unit').textContent = state.motor ? t('ferry.chargeUnit') : t('gauge.noMotor');
   $('f-height').textContent = state.h.toFixed(0);
   $('f-speed').textContent = `m · ${state.v.toFixed(1)} m/s`;
   renderGauge(toStrip);
   let label = paused
     ? inScene()
-      ? 'On the ground'
-      : 'Paused'
+      ? t('ferry.ground')
+      : t('ferry.paused')
     : state.throttle > 0
-      ? 'Motor running'
-      : 'Gliding';
-  if (arrived) label = "The breaker's yard";
+      ? t('ferry.motorOn')
+      : t('ferry.gliding');
+  if (arrived) label = t('ferry.yard');
   $('status').textContent = label;
-  $('scene-caption').textContent = arrived ? 'The ferry is over' : `${HOPS[hop]}`;
+  $('scene-caption').textContent = arrived ? t('ferry.over2') : t(`hop.${hop}`);
   $('view-corner').textContent =
-    state.wind < 0 ? `HEADWIND ${(-state.wind).toFixed(0)} m/s` : 'NO WIND';
+    state.wind < 0 ? t('ferry.headwind', { w: (-state.wind).toFixed(0) }) : t('ferry.noWind');
   $('low').hidden = Boolean(!state.lowOn || inScene() || done());
   const banner = $('banner');
   banner.hidden = Boolean(!state.banner || inScene());
   banner.textContent =
     state.banner === 1
-      ? 'STRIP MADE'
+      ? t('ferry.bannerMade')
       : state.trailered && state.outHop === 0
-        ? 'OUTLANDED THREE TIMES · ON BY TRAILER'
-        : 'OUTLANDED · BACK TO THE START OF THE HOP';
+        ? t('ferry.bannerTrailer')
+        : t('ferry.bannerOut');
   banner.dataset.kind = state.banner === 1 ? 'clear' : 'out';
   $('toggle').innerHTML = arrived
-    ? 'Fly it again <span aria-hidden="true">↗</span>'
+    ? `${t('ferry.again')} <span aria-hidden="true">↗</span>`
     : paused
-      ? 'Resume flight <span aria-hidden="true">↗</span>'
-      : 'Pause flight Ⅱ';
-  $('control-note').textContent = state.motor
-    ? 'The motor climbs at the best-glide angle while the battery lasts. Height first: it is easier to lose than to find.'
-    : 'No motor now. A cleaner wing, and nothing to fix a mistake with.';
+      ? `${t('ferry.resume')} <span aria-hidden="true">↗</span>`
+      : t('ferry.pause');
+  $('control-note').textContent = state.motor ? t('ferry.noteMotor') : t('ferry.noteNoMotor');
   $('experiment-note').textContent =
     'The flight laboratory and its experiments are still here; choosing one leaves the ferry.';
 }
@@ -1099,63 +1101,61 @@ function flightStep({ x, h, sink, stall, cmd, thr, strip, length, motorLeft, low
     near = over || (strip - x < 400 && h < 30);
   if (stall)
     return {
-      next: `Stalling: nose down (− / S) until below ${STALL_DEG}°.`,
+      next: t('step.stall', { deg: STALL_DEG }),
       tone: 'warn',
       target: 'down',
     };
   if (past)
     return {
-      next: "Past the strip end: she'll land long. Hold 4° and touch down gently.",
+      next: t('step.past'),
       tone: 'warn',
       target: null,
     };
   if (near && h < 12 && sink > 1.8)
     return {
-      next: `Sinking ${sink.toFixed(1)} m/s near the ground: nose up once (+ / W) to flare.`,
+      next: t('step.flare', { sink: sink.toFixed(1) }),
       tone: 'warn',
       target: 'up',
     };
   if (near && thr > 0)
     return {
-      next: 'On final: motor off (Motor 0% / F), glide onto the strip.',
+      next: t('step.finalMotor'),
       tone: 'ok',
       target: 'motor-off',
     };
   if (near)
     return {
-      next: 'On final: hold 4–6° and let her settle, sinking under 2 m/s.',
+      next: t('step.final'),
       tone: 'ok',
       target: null,
     };
   if (low && motorLeft && thr < 1)
     return {
-      next: "LOW: you can't glide to the strip. Motor 100% (R) to climb.",
+      next: t('step.low'),
       tone: 'warn',
       target: 'motor-full',
     };
   if (low && motorLeft)
     return {
-      next: 'Climbing on the motor: hold about 6° until LOW clears.',
+      next: t('step.climb'),
       tone: 'ok',
       target: null,
     };
   if (low)
     return {
-      next: 'LOW, no motor left: hold 4° (best glide), aim for the near end.',
+      next: t('step.lowNoMotor'),
       tone: 'warn',
       target: null,
     };
   if (thr > 0)
     return {
-      next: 'Height in hand: motor off (Motor 0% / F) to save battery.',
+      next: t('step.save'),
       tone: 'ok',
       target: 'motor-off',
     };
-  if (cmd > 9)
-    return { next: 'Nose high and slow: ease down toward 4° (− / S).', tone: 'ok', target: 'down' };
-  if (cmd < 1)
-    return { next: 'Nose low and fast: bring it up toward 4° (+ / W).', tone: 'ok', target: 'up' };
-  return { next: 'Gliding well: hold about 4° and watch for LOW.', tone: 'ok', target: null };
+  if (cmd > 9) return { next: t('step.high'), tone: 'ok', target: 'down' };
+  if (cmd < 1) return { next: t('step.lowNose'), tone: 'ok', target: 'up' };
+  return { next: t('step.ok'), tone: 'ok', target: null };
 }
 function guide() {
   if (!state)
@@ -1169,31 +1169,39 @@ function guide() {
     };
   if (ferry) {
     const hop = Math.min(state.hop, 4),
-      dest = HOPS[hop].split(' to ')[1];
+      dest = t(`dest.${hop}`);
     if (inScene()) {
       const s = SCENES[state.scene];
-      const goal = s.endings ? 'The ferry is over.' : `Hop ${hop + 1}/5 · ${HOPS[hop]}.`;
-      const next =
-        s.options.length > 1
-          ? 'Read on, then pick one of the answers below.'
-          : `Read on, then tap “${s.options[0]}”.`;
+      const goal = s.endings
+        ? t('ferry.overGoal')
+        : t('ferry.hopGoal', { n: hop + 1, route: t(`hop.${hop}`) });
+      const next = s.options.length > 1 ? t('ferry.pick') : t('ferry.tap', { label: s.options[0] });
       return { goal, next, tone: 'ok', target: 'answer' };
     }
     if (done())
       return {
-        goal: 'The ferry is over.',
-        next: 'Tap “Fly it again” to start from Upper Field.',
+        goal: t('ferry.overGoal'),
+        next: t('ferry.againNext'),
         tone: 'ok',
         target: 'toggle',
       };
     const over = state.x >= state.strip;
     const goal = over
-      ? `Hop ${hop + 1}/5 · land on ${dest}: over it, ${Math.max(0, state.strip + state.length - state.x).toFixed(0)} m of strip left.`
-      : `Hop ${hop + 1}/5 · land on ${dest}, ${km(state.strip - state.x)} ahead (${state.length.toFixed(0)} m strip).`;
+      ? t('ferry.goalOver', {
+          n: hop + 1,
+          dest,
+          left: Math.max(0, state.strip + state.length - state.x).toFixed(0),
+        })
+      : t('ferry.goalAhead', {
+          n: hop + 1,
+          dest,
+          km: km(state.strip - state.x),
+          len: state.length.toFixed(0),
+        });
     if (paused)
       return {
         goal,
-        next: 'Paused. Tap “Resume flight” (or P) to fly on.',
+        next: t('ferry.pausedNext'),
         tone: 'ok',
         target: 'toggle',
       };
