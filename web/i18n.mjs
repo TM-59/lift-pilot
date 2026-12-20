@@ -23,6 +23,8 @@ export const DICT = {
     'cheer.trailerSub': 'Three outlandings on hop {hop} · the road takes her on',
     'cheer.landed': 'Down',
     'cheer.landedSub': 'Hop {hop} / 5 · on the ground',
+    'gauge.low': 'LOW',
+    'gauge.noMotor': 'no motor',
   },
   ja: {
     'lang.switch': 'English',
@@ -35,6 +37,8 @@ export const DICT = {
     'cheer.trailerSub': '区間 {hop} で場外 3 回 · 道で次の滑走路へ',
     'cheer.landed': '着地',
     'cheer.landedSub': '区間 {hop} / 5 · 地上',
+    'gauge.low': '低い',
+    'gauge.noMotor': 'モーターなし',
   },
 };
 

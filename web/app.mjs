@@ -757,6 +757,7 @@ function renderFerry() {
   $('f-charge-unit').textContent = state.motor ? 's of motor' : 'no motor';
   $('f-height').textContent = state.h.toFixed(0);
   $('f-speed').textContent = `m · ${state.v.toFixed(1)} m/s`;
+  renderGauge(toStrip);
   let label = paused
     ? inScene()
       ? 'On the ground'
@@ -845,6 +846,34 @@ function hideCheer() {
   clearTimeout(cheerTimer);
   $('cheer').hidden = true;
   $('cheer').classList.remove('play');
+}
+
+// ------------------------------------------------------------------ the approach gauge (#67 A2)
+// One corner of the view: how far along this attempt is to the strip, the battery and LOW, from the C values.
+// The start of the attempt is the first sample (samples restart on every launch); the battery bar is relative to
+// the most charge seen since then (the battery is not recharged on a relaunch, the orchard adds to it).
+/** @param {number} toStrip metres from the glider to the near end of the strip */
+function renderGauge(toStrip) {
+  if (!state) return;
+  const gauge = $('gauge'),
+    start = samples[0] ?? state,
+    span = Math.max(1, state.strip + state.length - start.x),
+    pct = (/** @type {number} */ metres) => `${Math.max(0, Math.min(100, (metres / span) * 100))}%`;
+  gauge.dataset.scene = String(Boolean(inScene() || done()));
+  gauge.dataset.low = String(Boolean(state.lowOn));
+  gauge.dataset.motor = String(Boolean(state.motor));
+  gauge.style.setProperty('--strip', pct(state.strip - start.x));
+  gauge.style.setProperty('--len', pct(state.length));
+  gauge.style.setProperty('--at', pct(state.x - start.x));
+  $('g-dist').textContent = (toStrip / 1000).toFixed(2);
+  $('g-low').hidden = !state.lowOn;
+  const full = Math.max(start.charge, state.charge, 1);
+  $('g-batt-fill').style.setProperty(
+    '--fill',
+    `${state.motor ? Math.round((state.charge / full) * 100) : 0}%`,
+  );
+  $('g-charge').textContent = state.motor ? state.charge.toFixed(0) : '—';
+  $('g-charge-unit').textContent = state.motor ? 's' : t('gauge.noMotor');
 }
 
 // ------------------------------------------------------------------ the goal and the next step (bug #10)
