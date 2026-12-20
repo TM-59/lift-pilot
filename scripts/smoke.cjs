@@ -325,6 +325,7 @@ async function run() {
   const phone = await ferryPhone(browser, origin, track);
   const guide = await guideCheck(browser, origin, track);
   const pitchLab = await pitchLabCheck(browser, origin, track);
+  const language = await langCheck(browser, origin, track);
   check(errors.length === 0, `console/page errors ${errors.join(';')}`);
   check(external.length === 0, 'no external requests');
   const result = {
@@ -346,6 +347,7 @@ async function run() {
     phone,
     guide,
     pitchLab,
+    language,
     screenshots: fs
       .readdirSync('docs/images')
       .filter((file) => file.endsWith('.jpg'))
@@ -691,6 +693,61 @@ run()
     server.close();
   });
 
+// The language switch (#65): ?lang= and the header button change html lang and the switch's own words;
+// a reload without ?lang= starts again from the browser language (nothing is stored). The four views are
+// written to build/lang-shots (ignored by git) for the before/after comparison of the pull request.
+/**
+ * @param {import('playwright').Browser} browser
+ * @param {string} origin
+ * @param {(page: import('playwright').Page) => void} track
+ */
+async function langCheck(browser, origin, track) {
+  fs.mkdirSync('build/lang-shots', { recursive: true });
+  /** @type {Record<string, object>} */
+  const out = {};
+  /** @type {[string, { width: number, height: number }][]} */
+  const views = [
+    ['pc', { width: 1280, height: 720 }],
+    ['portrait', { width: 390, height: 844 }],
+  ];
+  for (const [name, viewport] of views) {
+    const phone = name === 'portrait';
+    const ctx = await browser.newContext({
+      viewport,
+      deviceScaleFactor: 1,
+      isMobile: phone,
+      hasTouch: phone,
+      locale: 'en-US',
+    });
+    const page = await ctx.newPage();
+    track(page);
+    await ready(page, `${origin}/?lang=ja`);
+    const ja = await snapshot(page);
+    const button = page.locator('#lang');
+    check(ja.lang === 'ja', `${name}: ?lang=ja starts in Japanese`);
+    check((await page.getAttribute('html', 'lang')) === 'ja', `${name}: html lang=ja`);
+    check((await button.textContent()) === 'English', `${name}: the switch names English`);
+    const box = await button.boundingBox();
+    check(box && box.height >= 44 && box.width >= 44, `${name}: the switch is 44 px or larger`);
+    check(
+      (await page.locator('#welcome-start').textContent())?.includes('Fly the last ferry'),
+      `${name}: an untranslated word falls back to English`,
+    );
+    await page.screenshot({ path: `build/lang-shots/${name}-ja.jpg`, type: 'jpeg', quality: 85 });
+    await button.click();
+    const en = await snapshot(page);
+    check(en.lang === 'en', `${name}: the switch returns to English`);
+    check((await page.getAttribute('html', 'lang')) === 'en', `${name}: html lang=en`);
+    check((await button.textContent()) === '日本語', `${name}: the switch names Japanese`);
+    await page.screenshot({ path: `build/lang-shots/${name}-en.jpg`, type: 'jpeg', quality: 85 });
+    await button.click();
+    await ready(page, `${origin}/`);
+    check((await snapshot(page)).lang === 'en', `${name}: the language is not stored`);
+    out[name] = { start: ja.lang, switched: en.lang, untranslated: ja.untranslated };
+    await ctx.close();
+  }
+  return out;
+}
 // The pitch laboratory (src/pitch_lab.c): real sliders and buttons, the C numbers on screen, readable on phones and PCs.
 /**
  * @param {import('playwright').Browser} browser
