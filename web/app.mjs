@@ -321,6 +321,8 @@ function startFerry() {
   setMode(true);
   core()._fw_reset();
   cheerLog.length = 0;
+  hopLog.length = 0;
+  hopStart = 0;
   hideCheer();
   command = 4;
   throttle = 0;
@@ -417,6 +419,7 @@ function showScene() {
     p.append(words);
     text.append(p);
   }
+  showResult(s);
   if (s.note) {
     const p = document.createElement('p');
     p.className = 'note';
@@ -848,6 +851,75 @@ function hideCheer() {
   $('cheer').classList.remove('play');
 }
 
+// ------------------------------------------------------------------ the end of a hop and of the ferry (#68 A3)
+// Each finished hop is written down from the C values at the landing (time since the hop began, outlandings in
+// it, the battery and the motor after it). The scene that opens with the hop shows that hop's line; the breaker's
+// yard shows every hop and the totals. Heavy scenes and the yard show it plainly: a record, not a prize.
+/** @type {HopResult[]} */
+const hopLog = [];
+let hopStart = 0;
+/**
+ * @param {CheerKind} kind
+ * @param {number} outs outlandings in the hop that ended
+ */
+function logHop(kind, outs) {
+  if (!state) return;
+  hopLog.push({
+    hop: state.hop,
+    kind,
+    time: state.time - hopStart,
+    outs,
+    charge: state.charge,
+    motor: Boolean(state.motor),
+    scene: inScene() ? SCENES[state.scene].id : null,
+  });
+  hopStart = state.time;
+}
+/** @param {number} seconds */
+const clockOf = (seconds) =>
+  `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+/** @param {HopResult} r */
+function hopLine(r) {
+  const li = document.createElement('li');
+  li.dataset.kind = r.kind;
+  const mark = document.createElement('i');
+  mark.className = 'r-mark';
+  mark.textContent = r.kind === 'made' ? '✓' : r.kind === 'trailer' ? '⇢' : '·';
+  mark.setAttribute('aria-hidden', 'true');
+  li.append(
+    mark,
+    `${t('result.hop', { hop: r.hop })} · ${t(`result.${r.kind}`)} · ${clockOf(r.time)} · ${t('result.outs', { n: r.outs })} · ${r.motor ? t('result.charge', { s: r.charge.toFixed(0) }) : t('result.noMotor')}`,
+  );
+  return li;
+}
+/** @param {{ id: string, heavy?: boolean, endings?: string[][] }} s the scene on screen */
+function showResult(s) {
+  const box = $('story-result');
+  box.replaceChildren();
+  const rows = s.endings ? hopLog : hopLog.filter((r) => r.scene === s.id);
+  box.hidden = !rows.length;
+  if (!rows.length || !state) return;
+  box.className = s.heavy || s.endings ? 'quiet' : '';
+  if (s.endings) {
+    const head = document.createElement('p');
+    head.className = 'result-head';
+    head.textContent = t('result.total');
+    box.append(head);
+  }
+  const list = document.createElement('ul');
+  list.append(...rows.map(hopLine));
+  box.append(list);
+  if (s.endings) {
+    const sum = document.createElement('p');
+    sum.textContent = `${t('result.sum', {
+      time: clockOf(hopLog.reduce((a, r) => a + r.time, 0)),
+      outs: state.outlandings,
+      trailer: state.trailered,
+    })} · ${t(state.motor ? 'result.withMotor' : 'result.withoutMotor')}`;
+    box.append(sum);
+  }
+}
+
 // ------------------------------------------------------------------ the approach gauge (#67 A2)
 // One corner of the view: how far along this attempt is to the strip, the battery and LOW, from the C values.
 // The start of the attempt is the first sample (samples restart on every launch); the battery bar is relative to
@@ -1205,6 +1277,7 @@ function render() {
         bannerText: $('banner').textContent,
         heavyLog: heavyLog.map((h) => ({ ...h })),
         cheerLog: cheerLog.map((c) => ({ ...c })),
+        hopLog: hopLog.map((r) => ({ ...r })),
         cheerShown: !$('cheer').hidden,
         welcome: !$('welcome').hidden,
         lang: lang(),
@@ -1233,13 +1306,16 @@ function frame(timestamp) {
       if (ferry) {
         const outs = state.outlandings,
           hop = state.hop,
-          trailered = state.trailered;
+          trailered = state.trailered,
+          outHop = state.outHop;
         engine._fw_tick(1, command, throttle);
         state = read();
         if (state.outlandings !== outs || state.hop !== hop) {
           samples = [{ ...state }];
           sampleTime = state.time;
-          cheer(landingKind(hop, outs, trailered));
+          const kind = landingKind(hop, outs, trailered);
+          cheer(kind);
+          if (state.hop !== hop) logHop(kind, kind === 'trailer' ? outHop + 1 : outHop);
         }
       } else {
         engine._lp_step(1);
