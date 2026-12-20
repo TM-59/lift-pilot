@@ -265,6 +265,39 @@
   body[data-demo="true"] .demo-lock {
     display: block;
   }
+  /* What is new on this hop (#71): a card over the top left of the view, the instrument outlined. */
+  #first {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 2;
+    max-width: min(440px, 62%);
+    padding: 8px 12px 10px;
+    border-left: 6px solid #c98a2e;
+    border-radius: 4px;
+    background: #fff7e4f2;
+    font-size: 14px;
+  }
+  #first .first-title {
+    margin: 0 0 4px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #8a5a12;
+  }
+  #first ul {
+    margin: 0 0 6px;
+    padding-left: 18px;
+  }
+  .first-mark {
+    outline: 3px dashed #c98a2e;
+    outline-offset: 3px;
+  }
+  .choice-hint {
+    padding: 6px 10px;
+    border-left: 6px solid #c98a2e;
+    background: #fff7e4;
+    color: #5b3c0c;
+  }
   /* The control the next step names. */
   .next-target {
     outline: 3px solid #c98a2e;
@@ -1389,6 +1422,12 @@
     }
     .view-corner {
       display: none;
+    }
+    #first {
+      top: 4px;
+      left: 4px;
+      max-width: calc(100% - 8px);
+      padding: 6px 8px 8px;
     }
     #gauge {
       right: 6px;

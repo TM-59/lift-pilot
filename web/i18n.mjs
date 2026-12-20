@@ -48,6 +48,19 @@ export const DICT = {
     'demo.landed':
       'That was the demonstration, not your landing. Tap “Fly again” to fly it yourself.',
     'demo.status': 'Demonstration landed · on runway',
+    'first.title': 'NEW ON THIS HOP',
+    'first.ok': 'Got it',
+    'first.approach':
+      'Glide needed / made: the glide you need to reach the strip against the glide you are making. LOW when needed is steeper.',
+    'first.battery':
+      'Battery {s} s of motor: Motor 100% climbs until it runs out. A relaunch does not recharge it.',
+    'first.wind': 'Headwind {w} m/s: the air carries you back, so the glide needed gets steeper.',
+    'first.sink':
+      'Sinking air {a} m/s: the whole air mass goes down and takes your height with it.',
+    'first.nomotor': 'No motor from here on: nothing to climb with. Height first, then the strip.',
+    'first.strip': 'Strip {len} m long (the first was 600 m): less room to stop on.',
+    'first.choice':
+      'A choice: it changes the hops ahead. Nothing is picked for you — read, then choose.',
   },
   ja: {
     'lang.switch': 'English',
@@ -84,6 +97,17 @@ export const DICT = {
     'demo.flying': '実演は自動で飛ぶ: 迎角 4°・モーター停止。操作はロックされている。',
     'demo.landed': '今のは実演で、あなたの着陸ではない。「Fly again」で自分で飛ぶ。',
     'demo.status': '実演の着陸 · 滑走路の上',
+    'first.title': 'この区間で初めて',
+    'first.ok': 'わかった',
+    'first.approach':
+      '必要な滑空比 / 今の滑空比: 滑走路に届くのに要る滑空と、今している滑空の比べ。要る方が急なら LOW。',
+    'first.battery':
+      '電池 {s} 秒ぶんのモーター: モーター 100% で上る。尽きたら終わり、やり直しでも充電されない。',
+    'first.wind': '向かい風 {w} m/s: 空気ごと後ろへ流され、要る滑空が急になる。',
+    'first.sink': '下降気流 {a} m/s: 空気ごと沈み、高度が早く減る。',
+    'first.nomotor': 'ここからモーターなし: 上る手段は無い。まず高度、それから滑走路。',
+    'first.strip': '滑走路 {len} m(最初は 600 m): 止まる余裕が少ない。',
+    'first.choice': '選択: この先の区間が変わる。勝手には決めない — 読んでから選ぶ。',
   },
 };
 
