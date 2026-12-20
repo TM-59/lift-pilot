@@ -134,6 +134,16 @@
     line-height: 1;
     border-radius: 50%;
   }
+  /* Language switch (#65): names the other language in its own script, 44 px tall. */
+  #lang {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 10px;
+    white-space: nowrap;
+    flex: none;
+    font-size: 14px;
+    font-weight: 700;
+  }
   #mute[aria-pressed="true"] {
     text-decoration: line-through;
     opacity: 0.6;
