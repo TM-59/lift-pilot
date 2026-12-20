@@ -376,6 +376,14 @@ function toggle() {
   }
   paused = !paused;
   accumulator = 0;
+  if (!paused && state && state.mode === 0 && practice.step < 0) {
+    practice.step = 0;
+    practice.base = state.command;
+    // The coach lives in the guide above the view: bring it on screen (phones start from the controls below).
+    const top = $('guide').getBoundingClientRect().top;
+    if (top < 0 || top > innerHeight / 2)
+      $('guide').parentElement?.scrollIntoView({ block: 'start' });
+  }
   render();
 }
 
@@ -851,6 +859,45 @@ function hideCheer() {
   $('cheer').classList.remove('play');
 }
 
+// ------------------------------------------------------------------ first manual flight: try each control (#69 B1)
+// On the first manual approach of this page (kept in memory only, never stored), the next step asks for each
+// control once, in order, and moves on when the C state shows it was used: nose up, nose down, motor full,
+// motor off. The flight keeps running so the angle of attack can be seen following the command (first-order lag
+// in src/flight.c); a stall, a landing or a pause still take over the guide.
+const PRACTICE = /** @type {const} */ (['up', 'down', 'motor-full', 'motor-off']);
+const practice = { step: -1, base: 0, doneAt: 0 };
+function advancePractice() {
+  if (!state || ferry || state.mode !== 0 || practice.step < 0 || practice.step >= 4) return;
+  const used = [
+    state.command > practice.base + 1e-9,
+    state.command < practice.base - 1e-9,
+    state.throttle > 0,
+    state.throttle === 0,
+  ][practice.step];
+  if (!used) return;
+  practice.step++;
+  practice.base = state.command;
+  if (practice.step === 4) practice.doneAt = state.time;
+}
+/** @returns {{ goal: string, next: string, tone: string, target: string | null } | null} */
+function practiceStep() {
+  if (!state || state.stall || practice.step < 0) return null;
+  const deg = (/** @type {number} */ r) => (r * radToDeg).toFixed(1);
+  if (practice.step < 4)
+    return {
+      goal: t('coach.goal', { n: practice.step + 1 }),
+      next: t(['coach.up', 'coach.down', 'coach.motor', 'coach.glide'][practice.step], {
+        alpha: deg(state.alpha),
+        cmd: state.command.toFixed(1),
+      }),
+      tone: 'coach',
+      target: PRACTICE[practice.step],
+    };
+  return state.time - practice.doneAt < 4
+    ? { goal: t('coach.doneGoal'), next: t('coach.done'), tone: 'coach', target: null }
+    : null;
+}
+
 // ------------------------------------------------------------------ the end of a hop and of the ferry (#68 A3)
 // Each finished hop is written down from the C values at the landing (time since the hop began, outlandings in
 // it, the battery and the motor after it). The scene that opens with the hop shows that hop's line; the breaker's
@@ -1143,6 +1190,8 @@ function guide() {
       tone: 'ok',
       target: 'toggle',
     };
+  const coach = practiceStep();
+  if (coach) return coach;
   return {
     goal: runwayGoal,
     ...flightStep({
@@ -1278,6 +1327,7 @@ function render() {
         heavyLog: heavyLog.map((h) => ({ ...h })),
         cheerLog: cheerLog.map((c) => ({ ...c })),
         hopLog: hopLog.map((r) => ({ ...r })),
+        practice: practice.step,
         cheerShown: !$('cheer').hidden,
         welcome: !$('welcome').hidden,
         lang: lang(),
