@@ -204,11 +204,25 @@ async function run() {
   check((await snapshot(page)).time === paused.time, 'pause freezes C state');
   await capture(page, 'manual-flight');
   await page.getByRole('button', { name: 'Trimmed landing', exact: true }).click();
-  await page.clock.runFor(94000);
+  await page.clock.runFor(2000);
+  // The demonstration (#70): the controls say they are locked and the guide says it flies itself.
+  check(
+    (await page.locator('.demo-lock').isVisible()) &&
+      (await page.locator('#pitch').isDisabled()) &&
+      /flies itself/.test((await snapshot(page)).guide.next),
+    'the demonstration shows its lock',
+  );
+  await page.clock.runFor(92000);
   const landing = await snapshot(page);
   check(landing.status === 1 && landing.onRunway === 1, 'UI demo lands gently on runway');
   check(landing.sink < 2 && Math.abs(landing.gamma) < 0.15, 'landing matches C thresholds');
   check(landing.paused, 'touchdown stops simulation');
+  check(
+    (await page.locator('#status').textContent()) === 'Demonstration landed · on runway' &&
+      /not your landing/.test(landing.guide.next) &&
+      !(await page.locator('.demo-lock').isVisible()),
+    'the demonstration landing is not counted as the player’s',
+  );
   await capture(page, 'landing');
   await page.getByRole('button', { name: 'Speed ↔ height', exact: true }).click();
   await page.clock.runFor(30000);
