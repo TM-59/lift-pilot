@@ -15,10 +15,26 @@ export const DICT = {
   en: {
     'lang.switch': '日本語',
     'lang.switchLabel': 'Show the page in Japanese',
+    'cheer.made': 'STRIP MADE',
+    'cheer.madeSub': 'Hop {hop} / 5 down · on the strip',
+    'cheer.out': 'OUTLANDED',
+    'cheer.outSub': 'Field landing {n} of 3 this hop · back to the start of the hop',
+    'cheer.trailer': 'ON BY TRAILER',
+    'cheer.trailerSub': 'Three outlandings on hop {hop} · the road takes her on',
+    'cheer.landed': 'Down',
+    'cheer.landedSub': 'Hop {hop} / 5 · on the ground',
   },
   ja: {
     'lang.switch': 'English',
     'lang.switchLabel': '英語で表示する',
+    'cheer.made': '着陸成功',
+    'cheer.madeSub': '区間 {hop} / 5 クリア · 滑走路の上',
+    'cheer.out': '場外着陸',
+    'cheer.outSub': 'この区間で {n} / 3 回目 · 区間の始めからやり直し',
+    'cheer.trailer': 'トレーラーで先へ',
+    'cheer.trailerSub': '区間 {hop} で場外 3 回 · 道で次の滑走路へ',
+    'cheer.landed': '着地',
+    'cheer.landedSub': '区間 {hop} / 5 · 地上',
   },
 };
 

@@ -332,6 +332,170 @@
   #banner[data-kind="out"] {
     background: #7b4a26;
   }
+  /* The landing moment (#66 A1, docs/celebration.md): it covers the whole view and lets taps through. */
+  #cheer {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    overflow: hidden;
+    color: #fff;
+  }
+  #cheer .cheer-word {
+    margin: 0;
+    font: 700 clamp(34px, 9vw, 104px) / 1 var(--serif);
+    letter-spacing: 2px;
+    text-shadow:
+      0 0 3px #142a2c,
+      0 4px 0 #142a2c,
+      0 0 28px rgb(20 42 44 / 0.7);
+    -webkit-text-stroke: 1.5px #142a2c;
+  }
+  #cheer .cheer-sub {
+    margin: 10px auto 0;
+    max-width: 90%;
+    font-size: clamp(14px, 2.2vw, 22px);
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 4px;
+    background: rgb(20 42 44 / 0.72);
+  }
+  #cheer .cheer-rays,
+  #cheer .cheer-bits {
+    position: absolute;
+    inset: 0;
+  }
+  #cheer[data-kind="made"] .cheer-rays {
+    background:
+      radial-gradient(
+        circle at 50% 55%,
+        rgb(255 236 170 / 0.95),
+        rgb(233 185 73 / 0.55) 34%,
+        rgb(51 105 96 / 0.35) 70%
+      ),
+      repeating-conic-gradient(
+        from 0deg at 50% 55%,
+        rgb(255 255 255 / 0.28) 0 6deg,
+        transparent 6deg 18deg
+      );
+  }
+  #cheer[data-kind="made"] .cheer-word {
+    color: #fff6d6;
+  }
+  #cheer[data-kind="out"] .cheer-rays {
+    background: radial-gradient(circle at 50% 50%, rgb(123 74 38 / 0.55), rgb(80 40 20 / 0.82));
+  }
+  #cheer[data-kind="trailer"] .cheer-rays {
+    background: radial-gradient(circle at 50% 50%, rgb(70 78 80 / 0.6), rgb(36 40 42 / 0.86));
+  }
+  /* A landing that opens a heavy scene or the ending: quiet, no light, no paper, no jolt. */
+  #cheer[data-kind="landed"] {
+    place-content: end center;
+    padding-bottom: 18px;
+  }
+  #cheer[data-kind="landed"] .cheer-word {
+    font-size: 22px;
+    -webkit-text-stroke: 0;
+    text-shadow: none;
+  }
+  #cheer[data-kind="landed"] .cheer-rays {
+    background: linear-gradient(transparent 60%, rgb(20 42 44 / 0.45));
+  }
+  #cheer .cheer-bits i {
+    position: absolute;
+    top: -8%;
+    left: var(--x);
+    width: 10px;
+    height: 16px;
+    background: var(--h);
+    transform: rotate(var(--r));
+    opacity: 0;
+  }
+  #cheer:not([data-kind="made"]) .cheer-bits {
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    #cheer.play {
+      animation: cheer-fade 1.8s ease-out both;
+    }
+    #cheer.play[data-kind="landed"] {
+      animation-duration: 1.2s;
+    }
+    #cheer.play .cheer-word {
+      animation: cheer-stamp 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+    }
+    #cheer.play[data-kind="landed"] .cheer-word {
+      animation: none;
+    }
+    #cheer.play .cheer-bits i {
+      animation: cheer-fall 1.6s var(--d) ease-in both;
+    }
+    .scene:has(#cheer.play[data-kind="made"]),
+    .scene:has(#cheer.play[data-kind="out"]),
+    .scene:has(#cheer.play[data-kind="trailer"]) {
+      animation: cheer-jolt 0.36s ease-out;
+    }
+    .scene[data-stall="true"] {
+      animation: stall-edge 0.7s ease-in-out infinite alternate;
+    }
+  }
+  .scene[data-stall="true"] {
+    box-shadow: inset 0 0 0 6px #b23a22;
+  }
+  @keyframes cheer-fade {
+    0% {
+      opacity: 0;
+    }
+    8%,
+    75% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes cheer-stamp {
+    from {
+      transform: scale(2.4);
+      opacity: 0;
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+  @keyframes cheer-fall {
+    0% {
+      opacity: 1;
+      transform: translateY(0) rotate(var(--r));
+    }
+    100% {
+      opacity: 0.9;
+      transform: translateY(520px) rotate(calc(var(--r) + 540deg));
+    }
+  }
+  @keyframes cheer-jolt {
+    20% {
+      transform: translate(-6px, 3px);
+    }
+    45% {
+      transform: translate(5px, -3px);
+    }
+    70% {
+      transform: translate(-3px, 2px);
+    }
+  }
+  @keyframes stall-edge {
+    from {
+      box-shadow: inset 0 0 0 4px #b23a22;
+    }
+    to {
+      box-shadow: inset 0 0 0 14px rgb(178 58 34 / 0.85);
+    }
+  }
   .telemetry {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
