@@ -23,6 +23,7 @@ C11 + libm の縦運動シミュレーター。物理の正典は `src/flight.c`
   ツールチェーンで行う(この PC に C コンパイラは無い。`docker build .` か Debian 13 + build-essential のコンテナ)。
 - CI は PR の軽量テストのみ(`docker build .` の中の `make test` と `make plots`)。WASM ビルド・撮影・E2E はローカル専用。
 - 遊べる門の hook は `window.__tmGate`(`web/app.mjs`)。文字は 14 CSS px 以上、タップ対象は 44 CSS px 以上を保つ。
+- 日英(#65): 画面の文は `web/i18n.mjs` の辞書(en が原文と代わり)から `t()` で引く。言語は `?lang=` かブラウザーの言語で決め、上の帯のボタンで切り替え、保存しない。新しい文は en と ja を同じ commit で足す。置き場と移行先の子は `docs/i18n.md`。
 - 公開 repo。コミット・PR に生成 AI の署名、私的な情報を入れない。
 - 実画面は `docs/images/`、原画と生成指示・採否は `assets/art/` と `docs/art-direction.md`。
 - 物語の再生操作(#22): 時間で流れる物語の場面は 0(場面は選択を押すまで止まり、帯・実演・時計は本編の時間)。時間で流れる場面を足す PR で、スキップ・2 倍早送り・0.5 倍遅送り・一時停止・再開を同時に入れる。
