@@ -67,6 +67,10 @@ interface LiftSnapshot extends LiftState {
   bannerText: string | null;
   heavyLog: HeavyEntry[];
   welcome: boolean;
+  /** The page language (web/i18n.mjs); never stored. */
+  lang: 'en' | 'ja';
+  /** English keys the Japanese table still lacks (shown in English). */
+  untranslated: number;
   inputCommand: number;
   inputThrottle: number;
   guide: { goal: string; next: string; tone: string; target: string | null };

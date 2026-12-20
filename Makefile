@@ -66,7 +66,7 @@ bench: test_observer
 	./test_observer --trace > build/native-trace.csv
 
 web: dist/physics.mjs
-	cp web/index.html web/style.css web/app.mjs web/pitch-lab.mjs web/bgm.mjs dist/
+	cp web/index.html web/style.css web/app.mjs web/pitch-lab.mjs web/bgm.mjs web/i18n.mjs dist/
 	mkdir -p dist/bgm
 	cp web/bgm/* dist/bgm/
 	mkdir -p dist/art
