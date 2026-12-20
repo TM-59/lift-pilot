@@ -1,4 +1,5 @@
 import { BgmPlayer, cue } from './bgm.mjs';
+import { firstLang, lang, missing, onLang, setLang } from './i18n.mjs';
 import createFlight from './physics.mjs';
 
 /* Only presentation and input live here. Every state value, integration step and story number is C. */
@@ -1112,6 +1113,8 @@ function render() {
         bannerText: $('banner').textContent,
         heavyLog: heavyLog.map((h) => ({ ...h })),
         welcome: !$('welcome').hidden,
+        lang: lang(),
+        untranslated: missing('ja').length,
         inputCommand: command,
         inputThrottle: throttle,
         guide: {
@@ -1240,6 +1243,15 @@ function fromCanvas(el) {
     r = el.getBoundingClientRect();
   return { x: r.left + r.width / 2 - c.left, y: r.top + r.height / 2 - c.top };
 }
+// Language (#65): chosen from ?lang= or the browser, switched by the header button, never stored.
+const langButton = $as('lang', HTMLButtonElement);
+onLang((now) => {
+  langButton.lang = now === 'ja' ? 'en' : 'ja';
+  langButton.setAttribute('aria-pressed', String(now === 'ja'));
+  render();
+});
+langButton.addEventListener('click', () => setLang(lang() === 'ja' ? 'en' : 'ja'));
+setLang(firstLang(location.search, navigator.languages));
 window.__tmGate = {
   version: 1,
   get logical() {
