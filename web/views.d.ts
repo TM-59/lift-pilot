@@ -124,6 +124,8 @@ interface PitchLabSnapshot extends PitchLabState {
   lambda: number;
   verdict: string | null;
   status: string | null;
+  /** Items of the reading guide done (#72), 0 to 4. */
+  coach: number;
 }
 
 /** Common test hook of the playability gate (read-only; canvas pixels). */

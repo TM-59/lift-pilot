@@ -1162,6 +1162,39 @@
     font: 17px var(--serif);
     font-variant-numeric: tabular-nums;
   }
+  /* How to read the pitch laboratory (#72): the model note and four items ticked when done. */
+  .pl-coach {
+    margin: 0 0 14px;
+    padding: 8px 12px;
+    border-left: 6px solid #c98a2e;
+    background: #fff7e4;
+    font-size: 14px;
+  }
+  .pl-coach-title {
+    margin: 0 0 4px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #8a5a12;
+  }
+  .pl-coach-model {
+    margin: 0 0 6px;
+  }
+  #pl-coach-list {
+    margin: 0;
+    padding-left: 22px;
+  }
+  #pl-coach-list li[data-done="true"] {
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+  #pl-coach-list li[data-done="true"]::marker {
+    content: "✓ ";
+    color: var(--accent);
+  }
+  .pl-next {
+    outline: 3px solid #c98a2e;
+    outline-offset: 3px;
+  }
   .pl-verdict {
     font-size: 15px;
     line-height: 1.5;
