@@ -931,12 +931,19 @@ async function langCheck(browser, origin, track) {
       (await page.locator('#welcome-start').textContent())?.includes('Fly the last ferry'),
       `${name}: an untranslated word falls back to English`,
     );
+    // The ferry instruments are in the dictionary (#75): Japanese labels now, English after the switch.
+    const stripLabel = page.locator('[data-i18n="ftel.strip"]');
+    check((await stripLabel.textContent()) === '滑走路まで', `${name}: ferry labels in Japanese`);
     await page.screenshot({ path: `build/lang-shots/${name}-ja.jpg`, type: 'jpeg', quality: 85 });
     await button.click();
     const en = await snapshot(page);
     check(en.lang === 'en', `${name}: the switch returns to English`);
     check((await page.getAttribute('html', 'lang')) === 'en', `${name}: html lang=en`);
     check((await button.textContent()) === '日本語', `${name}: the switch names Japanese`);
+    check(
+      (await stripLabel.textContent()) === 'TO THE STRIP',
+      `${name}: ferry labels back in English`,
+    );
     await page.screenshot({ path: `build/lang-shots/${name}-en.jpg`, type: 'jpeg', quality: 85 });
     await button.click();
     await ready(page, `${origin}/`);
