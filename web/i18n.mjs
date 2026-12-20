@@ -36,6 +36,13 @@ export const DICT = {
     'result.sum': '{time} flying · {outs} outlandings · {trailer} by trailer',
     'result.withMotor': 'She arrives with her motor.',
     'result.withoutMotor': 'She arrives without her motor.',
+    'coach.goal': 'Try each control once ({n}/4)',
+    'coach.up': 'Raise the nose: tap + (or W). α follows the command: α {alpha}° → {cmd}°.',
+    'coach.down': 'Lower the nose: tap − (or S). α {alpha}° → {cmd}°.',
+    'coach.motor': 'Motor 100% (or R): the motor pulls you up.',
+    'coach.glide': 'Motor 0% (or F): back to a glide.',
+    'coach.doneGoal': 'All four controls used once.',
+    'coach.done': 'Now land gently on the runway: sink under 2 m/s.',
   },
   ja: {
     'lang.switch': 'English',
@@ -61,6 +68,13 @@ export const DICT = {
     'result.sum': '飛行 {time} · 場外 {outs} 回 · トレーラー {trailer} 回',
     'result.withMotor': 'モーターを積んだまま着いた。',
     'result.withoutMotor': 'モーターなしで着いた。',
+    'coach.goal': '操作を 1 つずつ試す({n}/4)',
+    'coach.up': '機首を上げる: + (か W)。迎角 α は指令を追う: α {alpha}° → {cmd}°。',
+    'coach.down': '機首を下げる: − (か S)。α {alpha}° → {cmd}°。',
+    'coach.motor': 'モーター 100% (か R): モーターで上る。',
+    'coach.glide': 'モーター 0% (か F): 滑空に戻る。',
+    'coach.doneGoal': '4 つの操作を 1 回ずつ使った。',
+    'coach.done': 'あとは滑走路へ静かに着陸: 沈下 2 m/s 未満。',
   },
 };
 
