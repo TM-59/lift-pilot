@@ -1030,13 +1030,26 @@
     background: #fbfaf3f5;
     padding-bottom: 0;
   }
+  /* The speaker is a small tag in front of the line (#77): who first, then what. */
   #story-text b {
+    display: inline-block;
+    margin-right: 6px;
+    padding: 0 6px;
+    border-radius: 3px;
+    background: #e3ece7;
     color: var(--accent);
-    margin-right: 5px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
   }
   #story-text .narration {
     color: var(--muted);
     font-style: italic;
+  }
+  /* Japanese has no true italic: narration is set apart by an indent instead, and lines get more leading. */
+  html[lang="ja"] #story-text .narration {
+    font-style: normal;
+    padding-left: 1em;
   }
   #story-text .note {
     color: var(--muted);
@@ -1066,6 +1079,7 @@
   }
   #story.heavy #story-text b {
     color: #b9c0c2;
+    background: rgb(255 255 255 / 0.1);
   }
   #story.heavy #story-text .narration,
   #story.heavy #story-text .note {
@@ -1301,6 +1315,7 @@
   }
   /* The end of a hop and the totals at the yard (#68 A3). */
   #story-result {
+    font-variant-numeric: tabular-nums;
     margin: 4px 0 12px;
     padding: 8px 12px;
     border-left: 6px solid var(--accent);
@@ -1388,6 +1403,13 @@
     flex-wrap: wrap;
     gap: 10px;
     justify-content: flex-end;
+  }
+  html[lang="ja"] #story-text p {
+    line-height: 1.8;
+  }
+  /* While a scene is open its words own the view: the status line under it is not shown through (#77). */
+  .scene:has(#story:not([hidden])) .scene-label {
+    visibility: hidden;
   }
   @media (max-width: 1000px) {
     .pl-grid {
