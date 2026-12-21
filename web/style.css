@@ -1451,7 +1451,14 @@
     }
     .brand {
       font-size: 16px;
-      letter-spacing: 2px;
+      letter-spacing: 0;
+    }
+    /* Language, how to play, how it flies and music share a 360 px bar (#73). */
+    .header-end {
+      gap: 5px;
+    }
+    .about-link [aria-hidden="true"] {
+      display: none;
     }
     .brandmark {
       width: 30px;
