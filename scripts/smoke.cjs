@@ -927,9 +927,16 @@ async function langCheck(browser, origin, track) {
     check((await button.textContent()) === 'English', `${name}: the switch names English`);
     const box = await button.boundingBox();
     check(box && box.height >= 44 && box.width >= 44, `${name}: the switch is 44 px or larger`);
+    // Every English key now has its Japanese (#74 moved the entry words), so nothing falls back to English.
+    check(ja.untranslated === 0, `${name}: no English fallback left (${ja.untranslated})`);
+    // The ferry instruments are in the dictionary (#75): Japanese labels now, English after the switch.
+    const stripLabel = page.locator('[data-i18n="ftel.strip"]');
+    check((await stripLabel.textContent()) === '滑走路まで', `${name}: ferry labels in Japanese`);
+    // The entry and the laboratory are in the dictionary too (#74).
     check(
-      (await page.locator('#welcome-start').textContent())?.includes('Fly the last ferry'),
-      `${name}: an untranslated word falls back to English`,
+      (await page.locator('#welcome-lab').textContent()) === '飛行の実験室を開く' &&
+        (await page.locator('[data-i18n="tel.airspeed"]').textContent()) === '対気速度',
+      `${name}: entry and laboratory words in Japanese`,
     );
     await page.screenshot({ path: `build/lang-shots/${name}-ja.jpg`, type: 'jpeg', quality: 85 });
     await button.click();
@@ -937,6 +944,10 @@ async function langCheck(browser, origin, track) {
     check(en.lang === 'en', `${name}: the switch returns to English`);
     check((await page.getAttribute('html', 'lang')) === 'en', `${name}: html lang=en`);
     check((await button.textContent()) === '日本語', `${name}: the switch names Japanese`);
+    check(
+      (await stripLabel.textContent()) === 'TO THE STRIP',
+      `${name}: ferry labels back in English`,
+    );
     await page.screenshot({ path: `build/lang-shots/${name}-en.jpg`, type: 'jpeg', quality: 85 });
     await button.click();
     await ready(page, `${origin}/`);
