@@ -934,6 +934,11 @@ async function langCheck(browser, origin, track) {
     // The ferry instruments are in the dictionary (#75): Japanese labels now, English after the switch.
     const stripLabel = page.locator('[data-i18n="ftel.strip"]');
     check((await stripLabel.textContent()) === '滑走路まで', `${name}: ferry labels in Japanese`);
+    // The pitch laboratory too (#78).
+    check(
+      (await page.locator('#pl-step').textContent()) === '昇降舵を切る',
+      `${name}: pitch laboratory words in Japanese`,
+    );
     // The entry and the laboratory are in the dictionary too (#74).
     check(
       (await page.locator('#welcome-lab').textContent()) === '飛行の実験室を開く' &&
