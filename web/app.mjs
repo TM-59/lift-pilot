@@ -248,6 +248,8 @@ function syncControls() {
 function reset(mode = 0, run = false) {
   setMode(false);
   hideCheer();
+  // A new approach closes the "all four used" note of the practice (#86); the practice stays done.
+  practice.doneAt = Number.NEGATIVE_INFINITY;
   core()._lp_reset(mode);
   state = read();
   paused = !run;
