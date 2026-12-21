@@ -66,6 +66,11 @@ interface LiftSnapshot extends LiftState {
   bannerShown: boolean;
   bannerText: string | null;
   heavyLog: HeavyEntry[];
+  /** The landing moments shown over the view (#66), in order. */
+  cheerLog: CheerEntry[];
+  cheerShown: boolean;
+  /** The finished hops (#68), in order. */
+  hopLog: HopResult[];
   welcome: boolean;
   /** The page language (web/i18n.mjs); never stored. */
   lang: 'en' | 'ja';
@@ -152,4 +157,26 @@ interface BgmView {
   failed: string[];
   /** Output RMS in dBFS. */
   level: number;
+}
+
+/** A landing moment of the ferry: strip made, outlanding, on by trailer, or a quiet landing (#66). */
+type CheerKind = 'made' | 'out' | 'trailer' | 'landed';
+interface CheerEntry {
+  kind: CheerKind;
+  /** The hop it belongs to, 1 to 5. */
+  hop: number;
+  /** The scene that opened with it, if any. */
+  scene: string | null;
+}
+
+/** A finished hop of the ferry, from the C values at its landing (#68). */
+interface HopResult {
+  hop: number;
+  kind: CheerKind;
+  /** Seconds from the start of the hop (all its attempts) to the landing. */
+  time: number;
+  outs: number;
+  charge: number;
+  motor: boolean;
+  scene: string | null;
 }
