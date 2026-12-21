@@ -927,10 +927,8 @@ async function langCheck(browser, origin, track) {
     check((await button.textContent()) === 'English', `${name}: the switch names English`);
     const box = await button.boundingBox();
     check(box && box.height >= 44 && box.width >= 44, `${name}: the switch is 44 px or larger`);
-    check(
-      (await page.locator('#welcome-start').textContent())?.includes('Fly the last ferry'),
-      `${name}: an untranslated word falls back to English`,
-    );
+    // Every English key now has its Japanese (#74 moved the entry words), so nothing falls back to English.
+    check(ja.untranslated === 0, `${name}: no English fallback left (${ja.untranslated})`);
     // The ferry instruments are in the dictionary (#75): Japanese labels now, English after the switch.
     const stripLabel = page.locator('[data-i18n="ftel.strip"]');
     check((await stripLabel.textContent()) === '滑走路まで', `${name}: ferry labels in Japanese`);
