@@ -419,6 +419,10 @@
   .g-row b {
     font-size: 18px;
   }
+  /* The unit after the number (km, s) keeps the 14 px floor; <small> alone shrinks it to 11.7 px (#87). */
+  .g-row small {
+    font-size: 14px;
+  }
   .g-ico {
     width: 30px;
     color: var(--accent);
