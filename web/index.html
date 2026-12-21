@@ -31,6 +31,7 @@
           <div id="stall" hidden>STALL — reduce angle of attack</div></div>
         <div id="banner" hidden></div>
         <div id="cheer" hidden aria-live="polite"><div class="cheer-rays" aria-hidden="true"></div><div class="cheer-bits" aria-hidden="true"></div><p class="cheer-word"></p><p class="cheer-sub"></p></div>
+        <div id="first" hidden aria-live="polite"><p class="first-title" data-i18n="first.title">NEW ON THIS HOP</p><ul id="first-list"></ul><button type="button" id="first-ok" data-i18n="first.ok">Got it</button></div>
         <div id="gauge" aria-hidden="true">
           <div class="g-track"><i class="g-strip"></i><i class="g-plane">▶</i></div>
           <p class="g-row"><span class="g-ico">⇥</span><b id="g-dist">—</b><small>km</small><span class="g-low" id="g-low" hidden data-i18n="gauge.low">LOW</span></p>
@@ -71,6 +72,7 @@
     <aside class="control-panel" aria-label="Flight controls">
       <p class="eyebrow" id="controls-eyebrow">YOUR CONTROLS</p><h2 id="controls-title">Small inputs.<br>Watch what follows.</h2>
       <div class="ferry-only ferry-brief"><p id="hop-name">HOP 1 / 5</p><p id="hop-air"></p><p id="hop-tally"></p></div>
+      <p class="demo-lock" data-i18n="demo.lock">LOCKED · demonstration</p>
       <label for="pitch">Nose: angle of attack <output id="pitch-value" for="pitch">4.0°</output></label>
       <input id="pitch" type="range" min="-10" max="20" step="0.5" value="4">
       <div class="range-ends"><span>−10°</span><span>stall at 14.9°</span><span>20°</span></div>

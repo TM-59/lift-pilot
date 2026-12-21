@@ -321,6 +321,7 @@ function startFerry() {
   setMode(true);
   core()._fw_reset();
   cheerLog.length = 0;
+  $('first').hidden = true;
   hopLog.length = 0;
   hopStart = 0;
   hideCheer();
@@ -376,6 +377,14 @@ function toggle() {
   }
   paused = !paused;
   accumulator = 0;
+  if (!paused && state && state.mode === 0 && practice.step < 0) {
+    practice.step = 0;
+    practice.base = state.command;
+    // The coach lives in the guide above the view: bring it on screen (phones start from the controls below).
+    const top = $('guide').getBoundingClientRect().top;
+    if (top < 0 || top > innerHeight / 2)
+      $('guide').parentElement?.scrollIntoView({ block: 'start' });
+  }
   render();
 }
 
@@ -428,6 +437,15 @@ function showScene() {
   }
   const options = $('story-options');
   options.replaceChildren();
+  // The first scene with a real choice says what a choice is (#71), once per page.
+  if (s.options.length > 1 && !firstSeen.has('choice')) {
+    firstSeen.add('choice');
+    firstLog.push('choice');
+    const hint = document.createElement('p');
+    hint.className = 'choice-hint';
+    hint.textContent = t('first.choice');
+    text.append(hint);
+  }
   s.options.forEach((label, option) => {
     const button = document.createElement('button');
     button.textContent = label;
@@ -452,6 +470,7 @@ function answer(option) {
     sampleTime = state.time;
     paused = false;
     accumulator = 0;
+    showFirst();
   }
   showScene();
   syncControls();
@@ -832,6 +851,10 @@ function landingKind(hop, outs, trailered) {
 /** @param {CheerKind} kind */
 function cheer(kind) {
   if (!state) return;
+  if (kind !== 'out') {
+    $('first').hidden = true;
+    markFirst([]);
+  }
   const box = $('cheer'),
     hop = kind === 'out' ? state.hop + 1 : state.hop;
   box.dataset.kind = kind;
@@ -850,6 +873,102 @@ function hideCheer() {
   $('cheer').hidden = true;
   $('cheer').classList.remove('play');
 }
+
+// ------------------------------------------------------------------ first manual flight: try each control (#69 B1)
+// On the first manual approach of this page (kept in memory only, never stored), the next step asks for each
+// control once, in order, and moves on when the C state shows it was used: nose up, nose down, motor full,
+// motor off. The flight keeps running so the angle of attack can be seen following the command (first-order lag
+// in src/flight.c); a stall, a landing or a pause still take over the guide.
+const PRACTICE = /** @type {const} */ (['up', 'down', 'motor-full', 'motor-off']);
+const practice = { step: -1, base: 0, doneAt: 0 };
+function advancePractice() {
+  if (!state || ferry || state.mode !== 0 || practice.step < 0 || practice.step >= 4) return;
+  const used = [
+    state.command > practice.base + 1e-9,
+    state.command < practice.base - 1e-9,
+    state.throttle > 0,
+    state.throttle === 0,
+  ][practice.step];
+  if (!used) return;
+  practice.step++;
+  practice.base = state.command;
+  if (practice.step === 4) practice.doneAt = state.time;
+}
+/** @returns {{ goal: string, next: string, tone: string, target: string | null } | null} */
+function practiceStep() {
+  if (!state || state.stall || practice.step < 0) return null;
+  const deg = (/** @type {number} */ r) => (r * radToDeg).toFixed(1);
+  if (practice.step < 4)
+    return {
+      goal: t('coach.goal', { n: practice.step + 1 }),
+      next: t(['coach.up', 'coach.down', 'coach.motor', 'coach.glide'][practice.step], {
+        alpha: deg(state.alpha),
+        cmd: state.command.toFixed(1),
+      }),
+      tone: 'coach',
+      target: PRACTICE[practice.step],
+    };
+  return state.time - practice.doneAt < 4
+    ? { goal: t('coach.doneGoal'), next: t('coach.done'), tone: 'coach', target: null }
+    : null;
+}
+
+// ------------------------------------------------------------------ what is new on this hop (#71 B3)
+// When a hop begins, each condition that appears for the first time on this page (the approach gauge, the battery,
+// a headwind, sinking air, no motor, a strip of another length) gets one line, with its C value, in a card over the
+// corner of the view, and the instrument it is about is outlined. The flight is not held (one tap still takes off);
+// the card stays until "Got it" or the end of the hop. Seen conditions live in memory only.
+/** @type {Set<string>} */
+const firstSeen = new Set();
+/** @type {string[]} */
+const firstLog = [];
+/** @type {Record<string, string>} the instrument each line is about */
+const FIRST_MARK = {
+  approach: '#glide-cell',
+  battery: '#f-charge',
+  wind: '#view-corner',
+  sink: '#hop-air',
+  nomotor: '#f-charge',
+  strip: '#hop-air',
+};
+function showFirst() {
+  if (!state || !ferry) return;
+  /** @type {[string, boolean, Record<string, string | number>][]} */
+  const conditions = [
+    ['approach', true, {}],
+    ['battery', Boolean(state.motor && state.charge > 0), { s: state.charge.toFixed(0) }],
+    ['wind', state.wind < 0, { w: (-state.wind).toFixed(0) }],
+    ['sink', state.airLift < 0, { a: (-state.airLift).toFixed(2) }],
+    ['nomotor', !state.motor, {}],
+    ['strip', Math.abs(state.length - 600) > 0.5, { len: state.length.toFixed(0) }],
+  ];
+  const fresh = conditions.filter(([key, on]) => on && !firstSeen.has(key));
+  const list = $('first-list');
+  list.replaceChildren(
+    ...fresh.map(([key, , vars]) => {
+      firstSeen.add(key);
+      firstLog.push(key);
+      const li = document.createElement('li');
+      li.dataset.key = key;
+      li.textContent = t(`first.${key}`, vars);
+      return li;
+    }),
+  );
+  $('first').hidden = !fresh.length;
+  markFirst(fresh.map(([key]) => key));
+}
+/** @param {string[]} keys */
+function markFirst(keys) {
+  document.querySelectorAll('.first-mark').forEach((el) => {
+    el.classList.remove('first-mark');
+  });
+  for (const key of keys) document.querySelector(FIRST_MARK[key])?.classList.add('first-mark');
+}
+$('first-ok').addEventListener('click', () => {
+  $('first').hidden = true;
+  markFirst([]);
+  render();
+});
 
 // ------------------------------------------------------------------ the end of a hop and of the ferry (#68 A3)
 // Each finished hop is written down from the C values at the landing (time since the hop began, outlandings in
@@ -1085,7 +1204,10 @@ function guide() {
     if (done())
       return {
         goal,
-        next: 'Done. Tap “Fly again” to fly the approach yourself.',
+        next:
+          state.mode === 1
+            ? t('demo.landed')
+            : 'Done. Tap “Fly again” to fly the approach yourself.',
         tone: 'ok',
         target: 'toggle',
       };
@@ -1098,7 +1220,10 @@ function guide() {
       };
     return {
       goal,
-      next: 'Controls are locked; watch the chart below the view.',
+      next:
+        state.mode === 1
+          ? t('demo.flying')
+          : 'Controls are locked; watch the chart below the view.',
       tone: 'ok',
       target: null,
     };
@@ -1143,6 +1268,8 @@ function guide() {
       tone: 'ok',
       target: 'toggle',
     };
+  const coach = practiceStep();
+  if (coach) return coach;
   return {
     goal: runwayGoal,
     ...flightStep({
@@ -1227,7 +1354,9 @@ function render() {
         state.status === 2
           ? 'Hard landing — reset to try again'
           : state.onRunway
-            ? 'Gentle landing · on runway'
+            ? state.mode === 1
+              ? t('demo.status')
+              : 'Gentle landing · on runway'
             : 'Gentle touchdown · off runway';
     else if (done()) label = 'Observation complete · 120 s';
     $('status').textContent = label;
@@ -1256,6 +1385,8 @@ function render() {
   $('toggle').setAttribute('aria-pressed', String(!paused));
   $as('toggle', HTMLButtonElement).disabled = Boolean(inScene());
   syncControls();
+  advancePractice();
+  document.body.dataset.demo = String(Boolean(!ferry && state.mode !== 0 && !done()));
   renderGuide();
   drawScene();
   drawPlot();
@@ -1278,6 +1409,9 @@ function render() {
         heavyLog: heavyLog.map((h) => ({ ...h })),
         cheerLog: cheerLog.map((c) => ({ ...c })),
         hopLog: hopLog.map((r) => ({ ...r })),
+        practice: practice.step,
+        firstLog: [...firstLog],
+        firstShown: !$('first').hidden,
         cheerShown: !$('cheer').hidden,
         welcome: !$('welcome').hidden,
         lang: lang(),

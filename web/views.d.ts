@@ -71,6 +71,11 @@ interface LiftSnapshot extends LiftState {
   cheerShown: boolean;
   /** The finished hops (#68), in order. */
   hopLog: HopResult[];
+  /** First manual flight (#69): -1 not begun, 0-3 the control asked for, 4 every control used. */
+  practice: number;
+  /** Conditions explained the first time they appeared (#71), in order; 'choice' for the first real choice. */
+  firstLog: string[];
+  firstShown: boolean;
   welcome: boolean;
   /** The page language (web/i18n.mjs); never stored. */
   lang: 'en' | 'ja';
