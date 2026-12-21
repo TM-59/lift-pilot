@@ -120,136 +120,90 @@ const radToDeg = 180 / Math.PI;
 // ------------------------------------------------------------------ the last ferry: words
 // Scenes open where the C ferry says (src/ferry.c); the words live here. Index = FS_* in src/ferry.h.
 // The hop routes and strip names are hop.N / dest.N in web/i18n.mjs (#75).
+// The words of every scene are scene.<id>.* (speakers who.*) in web/i18n.mjs (#76); here only the shape.
 const SCENES = [
   {
     id: 'hangar',
-    title: 'Upper Field, before sunrise',
+    title: 'scene.hangar.title',
     lines: [
-      ['Joost', "Battery's full. My own cells are in behind the seat. They're not in the sale."],
-      ['Joost', "Height first. The motor is for after you've made the mistake."],
-      [
-        'Joost',
-        "Weir, Orchard, Mill, Ferry Point, then the coast. Their man says she'll be teaching circuits by Friday.",
-      ],
-      ['', 'He goes back into the hangar before the wheels leave the grass.'],
+      ['who.Joost', 'scene.hangar.0'],
+      ['who.Joost', 'scene.hangar.1'],
+      ['who.Joost', 'scene.hangar.2'],
+      ['', 'scene.hangar.3'],
     ],
-    note: 'Pitch (W/S or − +) sets the angle of attack; the motor (R/F) climbs while the battery lasts. Land on the strip, gently. If the glide you need gets steeper than the glide you are making, you are low.',
-    options: ['Take off'],
+    note: 'scene.hangar.note',
+    options: ['scene.hangar.opt0'],
   },
   {
     id: 'weir',
-    title: 'Weir Strip',
+    title: 'scene.weir.title',
     lines: [
-      [
-        'Ros',
-        "Weir's behind you? Good. It's Ros, at the orchard. Joost's sister. He'll have told you I talk.",
-      ],
-      [
-        'Ros',
-        "The quarry's blasting today. The air over the pit goes down like a bucket in a well, but it's the short way, you'd be here for lunch.",
-      ],
-      [
-        'Ros',
-        'Or round Hob Ridge. Long and dull, and you climb out along the slope. Joost would say the ridge. Joost says the ridge about everything.',
-      ],
+      ['who.Ros', 'scene.weir.0'],
+      ['who.Ros', 'scene.weir.1'],
+      ['who.Ros', 'scene.weir.2'],
     ],
-    options: [
-      'Cut across the quarry (the short way, sinking air)',
-      'Go round Hob Ridge (the long way, a higher climb-out)',
-    ],
+    options: ['scene.weir.opt0', 'scene.weir.opt1'],
   },
   {
     id: 'orchard',
-    title: 'Orchard Strip',
+    title: 'scene.orchard.title',
     lines: [
-      [
-        'Ros',
-        "Sit. Eat. The panels have been on your battery since you rolled to a stop, so you're not leaving hungry and you're not leaving flat.",
-      ],
-      [
-        'Ros',
-        "And listen to this, it came this morning. 'The Kestrel will join our training line. Students will begin circuits on Friday.'",
-      ],
-      ['Ros', 'Circuits, Joost! Children going round and round in her!'],
-      ['Joost', '…Circuits.'],
-      ['Joost', 'Tell them the left brake grabs.'],
+      ['who.Ros', 'scene.orchard.0'],
+      ['who.Ros', 'scene.orchard.1'],
+      ['who.Ros', 'scene.orchard.2'],
+      ['who.Joost', 'scene.orchard.3'],
+      ['who.Joost', 'scene.orchard.4'],
     ],
-    note: "Ros's solar panels have topped up the battery.",
-    options: ['Stay the night'],
+    note: 'scene.orchard.note',
+    options: ['scene.orchard.opt0'],
   },
   {
     id: 'buyer',
-    title: 'A second letter',
+    title: 'scene.buyer.title',
     heavy: true,
     lines: [
-      ['', "It comes to Joost after dark. Ros reads it to you over the phone because he won't."],
-      [
-        'Ros',
-        "'…the engine and instruments will be removed for resale. The airframe will be disposed of.'",
-      ],
-      ['Ros', 'Disposed of. Like a fridge.'],
-      ['Joost', 'He sat in her. He sat in her and asked me about the trim.'],
-      ['Joost', "The club's debts come out of that money. It's signed. Fly her on."],
+      ['', 'scene.buyer.0'],
+      ['who.Ros', 'scene.buyer.1'],
+      ['who.Ros', 'scene.buyer.2'],
+      ['who.Joost', 'scene.buyer.3'],
+      ['who.Joost', 'scene.buyer.4'],
     ],
-    note: 'From Mill Strip on, the valley wind will be on the nose all the way down.',
-    options: ['Fly on to Mill Strip'],
+    note: 'scene.buyer.note',
+    options: ['scene.buyer.opt0'],
   },
   {
     id: 'mill',
-    title: 'Mill Strip',
+    title: 'scene.mill.title',
     heavy: true,
     lines: [
-      [
-        '',
-        "Joost's van is on the grass when you land. His toolbox is open before you've unstrapped.",
-      ],
-      ['Joost', "The contract says one motor glider. It doesn't say what's in her."],
-      [
-        'Joost',
-        "Forty minutes and she goes to him as a glider. The motor stays here, with me. The miller's winch will get you up.",
-      ],
-      ['Ros', 'Joost. What are you going to put it in?'],
-      ['Joost', 'Something.'],
+      ['', 'scene.mill.0'],
+      ['who.Joost', 'scene.mill.1'],
+      ['who.Joost', 'scene.mill.2'],
+      ['who.Ros', 'scene.mill.3'],
+      ['who.Joost', 'scene.mill.4'],
     ],
-    options: [
-      "Let Joost take the motor out (the mill's winch, then no motor)",
-      'Fly her on as she was sold (the motor stays in)',
-    ],
+    options: ['scene.mill.opt0', 'scene.mill.opt1'],
   },
   {
     id: 'doors',
-    title: 'Ferry Point',
+    title: 'scene.doors.title',
     heavy: true,
     lines: [
-      ['Ros', 'They took the hangar doors off this morning. For the scrap.'],
-      [
-        'Ros',
-        "He's sitting on the floor in there, where she used to stand. He asked me to tell you something.",
-      ],
-      [
-        'Ros',
-        "'The yard is short and the sea breeze is on the nose. Height first.' That's all. That's all he said.",
-      ],
+      ['who.Ros', 'scene.doors.0'],
+      ['who.Ros', 'scene.doors.1'],
+      ['who.Ros', 'scene.doors.2'],
     ],
-    note: "The last hop: the sea breeze against you, and the breaker's yard is a short strip of cinders.",
-    options: ['Fly the last hop'],
+    note: 'scene.doors.note',
+    options: ['scene.doors.opt0'],
   },
   {
     id: 'coast',
-    title: "The breaker's yard",
+    title: 'scene.coast.title',
     endings: [
-      [
-        'The breaker walks round her twice and asks where the engine is. You hand him the papers. One motor glider.',
-        'He pays half and takes the wings anyway.',
-        'On the train home Ros sends a photo: Joost at the mill bench with the motor clamped in front of him and his reading glasses on. No caption.',
-      ],
-      [
-        "The breaker walks round her twice and has the cowling off before you've unstrapped.",
-        "The club's debts are paid to the last cent.",
-        "You walk to the station with her logbook under your arm. Nobody asked for it. Joost doesn't answer his phone that night, or the next.",
-      ],
+      ['scene.coast.end0.0', 'scene.coast.end0.1', 'scene.coast.end0.2'],
+      ['scene.coast.end1.0', 'scene.coast.end1.1', 'scene.coast.end1.2'],
     ],
-    options: ['Start again'],
+    options: ['scene.coast.opt0'],
   },
 ];
 
@@ -380,11 +334,12 @@ function toggle() {
 }
 
 // ------------------------------------------------------------------ scenes
-function showScene() {
+/** @param {boolean} [relang] the language changed: write the open scene again without logging it twice */
+function showScene(relang = false) {
   if (!state) return;
   const box = $('story');
   const index = inScene() ? state.scene : -1;
-  if (index === shownScene) return;
+  if (index === shownScene && !relang) return;
   shownScene = index;
   if (index < 0) {
     box.hidden = true;
@@ -395,7 +350,7 @@ function showScene() {
   box.className = s.heavy ? 'heavy' : s.endings ? 'ending' : '';
   box.dataset.scene = s.id;
   // The C ferry clears its banner when a heavy scene opens; a scene on screen always hides the banner here.
-  if (s.heavy)
+  if (s.heavy && !relang)
     heavyLog.push({
       id: s.id,
       banner: state.banner,
@@ -403,27 +358,27 @@ function showScene() {
       bannerShown: !$('banner').hidden,
     });
   $('banner').hidden = true;
-  $('story-title').textContent = s.title;
+  $('story-title').textContent = t(s.title);
   const text = $('story-text');
   text.replaceChildren();
   const lines = s.endings
     ? s.endings[state.ending === 0 ? 0 : 1].map((line) => ['', line])
-    : s.lines;
+    : (s.lines ?? []);
   for (const [who, words] of lines) {
     const p = document.createElement('p');
     if (who) {
       const b = document.createElement('b');
-      b.textContent = who;
+      b.textContent = t(who);
       p.append(b, ' ');
     } else p.className = 'narration';
-    p.append(words);
+    p.append(t(words));
     text.append(p);
   }
   showResult(s);
   if (s.note) {
     const p = document.createElement('p');
     p.className = 'note';
-    p.textContent = s.note;
+    p.textContent = t(s.note);
     text.append(p);
   }
   const options = $('story-options');
@@ -439,7 +394,7 @@ function showScene() {
   }
   s.options.forEach((label, option) => {
     const button = document.createElement('button');
-    button.textContent = label;
+    button.textContent = t(label);
     if (!option) button.className = 'first';
     button.addEventListener('click', () => answer(option));
     options.append(button);
@@ -1166,7 +1121,8 @@ function guide() {
       const goal = s.endings
         ? t('ferry.overGoal')
         : t('ferry.hopGoal', { n: hop + 1, route: t(`hop.${hop}`) });
-      const next = s.options.length > 1 ? t('ferry.pick') : t('ferry.tap', { label: s.options[0] });
+      const next =
+        s.options.length > 1 ? t('ferry.pick') : t('ferry.tap', { label: t(s.options[0]) });
       return { goal, next, tone: 'ok', target: 'answer' };
     }
     if (done())
@@ -1565,6 +1521,7 @@ const langButton = $as('lang', HTMLButtonElement);
 onLang((now) => {
   langButton.lang = now === 'ja' ? 'en' : 'ja';
   langButton.setAttribute('aria-pressed', String(now === 'ja'));
+  if (inScene()) showScene(true);
   render();
 });
 langButton.addEventListener('click', () => setLang(lang() === 'ja' ? 'en' : 'ja'));
