@@ -1,3 +1,4 @@
+import { onLang } from './i18n.mjs';
 import createFlight from './physics.mjs';
 
 /* The pitch laboratory: the rigid-body model of src/pitch.c through src/pitch_lab.c. JavaScript only draws and
@@ -371,8 +372,33 @@ function drawRoots() {
   dot(-lab.approxZeta * lab.approxWn, -lab.approxWn * s, '#c98a2e', false);
 }
 
+// ------------------------------------------------------------------ how to read it (#72 B4)
+// Four things to try, ticked when done in any order: move the centre of gravity, step the elevator, read a run to
+// the end, kick the nose. The first one not done is outlined. Memory only; nothing is scored or stored.
+/** @type {Set<string>} */
+const coachDone = new Set();
+/** @type {Record<string, string>} the control each item outlines */
+const COACH_TARGET = { margin: 'pl-margin', step: 'pl-step', read: 'pl-trace', kick: 'pl-kick' };
+/** @param {string} key */
+function coachTick(key) {
+  coachDone.add(key);
+  renderCoach();
+}
+function renderCoach() {
+  const items = [...document.querySelectorAll('#pl-coach-list li')].filter(
+    (li) => li instanceof HTMLElement,
+  );
+  const next = items.find((li) => !coachDone.has(li.getAttribute('data-step') ?? ''));
+  for (const li of items) {
+    const key = li.getAttribute('data-step') ?? '';
+    li.dataset.done = String(coachDone.has(key));
+    $(COACH_TARGET[key]).classList.toggle('pl-next', li === next);
+  }
+}
+
 function render() {
   if (!lab) return;
+  if (!running && lab.time >= RUN - 1e-9 && experiment !== 'trim') coachTick('read');
   $('pl-margin-value').textContent = Number($as('pl-margin', HTMLInputElement).value).toFixed(2);
   const e = Number($as('pl-elevator', HTMLInputElement).value);
   $('pl-elevator-value').textContent = `${e > 0 ? '+' : ''}${e.toFixed(1)}°`;
@@ -422,18 +448,27 @@ function render() {
         lambda,
         verdict: $('pl-verdict').textContent,
         status: $('pl-status').textContent,
+        coach: coachDone.size,
       },
     },
   });
 }
 
 $('pl-margin').addEventListener('input', () => {
+  coachTick('margin');
   reset();
   render();
 });
 $('pl-elevator').addEventListener('input', render);
-$('pl-step').addEventListener('click', () => start('step'));
-$('pl-kick').addEventListener('click', () => start('kick'));
+$('pl-step').addEventListener('click', () => {
+  coachTick('step');
+  start('step');
+});
+$('pl-kick').addEventListener('click', () => {
+  coachTick('kick');
+  start('kick');
+});
+onLang(renderCoach);
 $('pl-reset').addEventListener('click', () => {
   reset();
   render();
@@ -447,6 +482,7 @@ try {
       control.disabled = false;
   }
   reset();
+  renderCoach();
   render();
   requestAnimationFrame(step);
 } catch {

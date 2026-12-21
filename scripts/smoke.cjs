@@ -849,6 +849,35 @@ async function practiceCheck(browser, origin, track) {
     }
     const done = await snapshot(page);
     check(done.practice === 4 && done.guide.tone === 'coach', `${name}: practice done`);
+    // Read once in this page (#73): a new approach has no practice; the how-to dialog starts it again; it can be skipped.
+    await page.locator('#reset').click();
+    await page.locator('#toggle').click();
+    await page.clock.runFor(5000);
+    const again = await snapshot(page);
+    check(again.practice === 4 && again.guide.tone !== 'coach', `${name}: practice not repeated`);
+    await page.locator('#howto-open').click();
+    check(
+      (await page.locator('#howto').isVisible()) && (await page.locator('#howto li').count()) === 6,
+      `${name}: the how-to-play page opens`,
+    );
+    await page.locator('#howto-practice').click();
+    const redo = await snapshot(page);
+    check(
+      !(await page.locator('#howto').isVisible()) &&
+        redo.practice === 0 &&
+        redo.guide.target === 'up' &&
+        (await page.locator('#coach-skip').isVisible()),
+      `${name}: practise again restarts the steps`,
+    );
+    await page.locator('#coach-skip').click();
+    const skipped = await snapshot(page);
+    check(
+      skipped.practice === 5 &&
+        skipped.guide.tone !== 'coach' &&
+        !(await page.locator('#coach-skip').isVisible()) &&
+        (await page.evaluate(() => localStorage.length + sessionStorage.length)) === 0,
+      `${name}: the practice can be skipped and nothing is stored`,
+    );
     out[name] = { lang, asked: asked.join(' ') };
     await ctx.close();
   }
@@ -864,6 +893,14 @@ async function practiceCheck(browser, origin, track) {
  */
 async function langCheck(browser, origin, track) {
   fs.mkdirSync('build/lang-shots', { recursive: true });
+  // Every key has both languages: an English-only or Japanese-only entry is an untranslated or lost text.
+  const { DICT } = await import(pathToFileURL(path.resolve('web/i18n.mjs')).href);
+  const en = Object.keys(DICT.en),
+    ja = Object.keys(DICT.ja);
+  check(
+    en.length === ja.length && en.every((key) => key in DICT.ja),
+    `the dictionary pairs every key: en only ${en.filter((k) => !(k in DICT.ja))}, ja only ${ja.filter((k) => !(k in DICT.en))}`,
+  );
   /** @type {Record<string, object>} */
   const out = {};
   /** @type {[string, { width: number, height: number }][]} */
@@ -972,6 +1009,12 @@ async function pitchLabCheck(browser, origin, track) {
       `${name}: pitch lab text ${sizes.font}px, targets ${sizes.target}px, overflow ${sizes.overflow}, canvas ${sizes.canvas}px`,
     );
     let snap = await lab(page);
+    // The reading guide (#72): nothing ticked yet, the centre of gravity outlined first.
+    check(
+      snap.coach === 0 &&
+        (await page.locator('#pl-margin').evaluate((el) => el.classList.contains('pl-next'))),
+      `${name}: the reading guide starts at the centre of gravity`,
+    );
     check(
       snap.oscillatory === 1 && Math.abs(snap.spWn - 4.19408) < 1e-4 && !snap.unstable,
       `${name}: default margin shows two oscillations (${snap.spWn})`,
@@ -1008,6 +1051,10 @@ async function pitchLabCheck(browser, origin, track) {
     check(
       snap.departed === 1 && !snap.running,
       `${name}: the unstable glider departs (${snap.status})`,
+    );
+    check(
+      snap.coach === 4 && (await page.locator('.pl-next').count()) === 0,
+      `${name}: every item of the reading guide ticked (${snap.coach})`,
     );
     if (name === 'desktop')
       await page

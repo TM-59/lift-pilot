@@ -71,7 +71,7 @@ interface LiftSnapshot extends LiftState {
   cheerShown: boolean;
   /** The finished hops (#68), in order. */
   hopLog: HopResult[];
-  /** First manual flight (#69): -1 not begun, 0-3 the control asked for, 4 every control used. */
+  /** First manual flight (#69): -1 not begun, 0-3 the control asked for, 4 every control used, 5 skipped (#73). */
   practice: number;
   /** Conditions explained the first time they appeared (#71), in order; 'choice' for the first real choice. */
   firstLog: string[];
@@ -124,6 +124,8 @@ interface PitchLabSnapshot extends PitchLabState {
   lambda: number;
   verdict: string | null;
   status: string | null;
+  /** Items of the reading guide done (#72), 0 to 4. */
+  coach: number;
 }
 
 /** Common test hook of the playability gate (read-only; canvas pixels). */
