@@ -92,34 +92,34 @@
     <div class="chart-panel"><div class="chart-heading"><h2 id="chart-title">The path you fly</h2><span id="chart-legend"><i class="line-key"></i> Altitude h [m]</span></div><canvas id="plot" width="1080" height="250" role="img" aria-label="Measured altitude in metres versus distance in metres"></canvas><p id="plot-note">Independent axis scales · runway = ochre band · past flight = solid line</p></div>
     <div class="force-panel"><p class="eyebrow" data-i18n="force.eyebrow">FORCES / SI UNITS</p><div class="force-row"><span data-i18n="force.lift">↑ Lift</span><strong id="lift">—</strong></div><div class="force-row"><span data-i18n="force.drag">← Drag</span><strong id="drag">—</strong></div><div class="force-row"><span data-i18n="force.alpha">Angle of attack α</span><strong id="alpha">—</strong></div><div class="force-row"><span data-i18n="force.gamma">Flight path γ</span><strong id="gamma">—</strong></div><p><span data-i18n="force.note1">Positive sink means descending.</span><br><span data-i18n="force.note2">Negative sink means climbing.</span></p></div>
   </section>
-  <section id="pitch-lab" class="pitch-lab" aria-label="Pitch laboratory">
-    <div class="pl-head"><div><p class="eyebrow">02 / PITCH LABORATORY</p><h2>Give it a centre of gravity.<br><em>Watch it settle.</em></h2></div>
-      <p>A second, rigid-body model: the glider now has a pitch attitude and a pitch rate, and the angle of attack is whatever the pitching moment makes it. Move the centre of gravity, step the elevator or kick the nose, and compare the motion with its eigenvalues.</p></div>
+  <section id="pitch-lab" class="pitch-lab" aria-label="Pitch laboratory" data-i18n-label="pl.label">
+    <div class="pl-head"><div><p class="eyebrow" data-i18n="pl.eyebrow">02 / PITCH LABORATORY</p><h2><span data-i18n="pl.h2a">Give it a centre of gravity.</span><br><em data-i18n="pl.h2b">Watch it settle.</em></h2></div>
+      <p data-i18n="pl.intro">A second, rigid-body model: the glider now has a pitch attitude and a pitch rate, and the angle of attack is whatever the pitching moment makes it. Move the centre of gravity, step the elevator or kick the nose, and compare the motion with its eigenvalues.</p></div>
     <div class="pl-grid">
       <div class="pl-controls">
         <div class="pl-coach" id="pl-coach"><p class="pl-coach-title" data-i18n="plab.title">HOW TO READ THIS LABORATORY</p><p class="pl-coach-model" data-i18n="plab.model">A second model: a rigid body with a pitch attitude and a pitch rate. The flight above is a point mass; the two are never combined.</p>
           <ol id="pl-coach-list"><li data-step="margin" data-i18n="plab.margin">Move the centre of gravity (static margin).</li><li data-step="step" data-i18n="plab.step">Step the elevator.</li><li data-step="read" data-i18n="plab.read">Read the middle chart to the end: α in ° and pitch rate q in °/s against time t in s.</li><li data-step="kick" data-i18n="plab.kick">Kick the nose and compare the eigenvalues on the right.</li></ol></div>
-        <label for="pl-margin">Static margin (centre of gravity ahead of the neutral point) <output id="pl-margin-value" for="pl-margin">0.15</output></label>
+        <label for="pl-margin"><span data-i18n="pl.margin">Static margin (centre of gravity ahead of the neutral point)</span> <output id="pl-margin-value" for="pl-margin">0.15</output></label>
         <input id="pl-margin" type="range" min="-0.10" max="0.30" step="0.01" value="0.15" disabled>
-        <div class="range-ends"><span>−0.10 behind</span><span>0 neutral</span><span>0.30 ahead</span></div>
-        <label for="pl-elevator">Elevator step from trim (+ = trailing edge down, nose down) <output id="pl-elevator-value" for="pl-elevator">−1.0°</output></label>
+        <div class="range-ends"><span data-i18n="pl.behind">−0.10 behind</span><span data-i18n="pl.neutralEnd">0 neutral</span><span data-i18n="pl.ahead">0.30 ahead</span></div>
+        <label for="pl-elevator"><span data-i18n="pl.elevator">Elevator step from trim (+ = trailing edge down, nose down)</span> <output id="pl-elevator-value" for="pl-elevator">−1.0°</output></label>
         <input id="pl-elevator" type="range" min="-3" max="3" step="0.5" value="-1" disabled>
-        <div class="range-ends"><span>−3° nose up</span><span>+3° nose down</span></div>
-        <div class="pl-buttons"><button type="button" id="pl-step" class="primary" disabled>Step the elevator</button><button type="button" id="pl-kick" disabled>Kick the nose (+6°/s)</button><button type="button" id="pl-reset" disabled>Reset to trim</button></div>
+        <div class="range-ends"><span data-i18n="pl.noseUp">−3° nose up</span><span data-i18n="pl.noseDown">+3° nose down</span></div>
+        <div class="pl-buttons"><button type="button" id="pl-step" class="primary" disabled data-i18n="pl.step">Step the elevator</button><button type="button" id="pl-kick" disabled data-i18n="pl.kick">Kick the nose (+6°/s)</button><button type="button" id="pl-reset" disabled data-i18n="pl.reset">Reset to trim</button></div>
         <p id="pl-status" role="status">Loading the flight model…</p>
         <dl class="pl-readouts">
-          <div><dt>Short period, eigenvalue</dt><dd id="pl-sp">—</dd></div>
-          <div><dt>Short period, two-state approximation</dt><dd id="pl-approx">—</dd></div>
-          <div><dt>Phugoid period, eigenvalue</dt><dd id="pl-ph">—</dd></div>
-          <div><dt>Phugoid period, Lanchester with pitch damping</dt><dd id="pl-ph-theory">—</dd></div>
-          <div><dt>Steady α the moment balance predicts</dt><dd id="pl-steady">—</dd></div>
+          <div><dt data-i18n="pl.sp">Short period, eigenvalue</dt><dd id="pl-sp">—</dd></div>
+          <div><dt data-i18n="pl.approx">Short period, two-state approximation</dt><dd id="pl-approx">—</dd></div>
+          <div><dt data-i18n="pl.ph">Phugoid period, eigenvalue</dt><dd id="pl-ph">—</dd></div>
+          <div><dt data-i18n="pl.phTheory">Phugoid period, Lanchester with pitch damping</dt><dd id="pl-ph-theory">—</dd></div>
+          <div><dt data-i18n="pl.steady">Steady α the moment balance predicts</dt><dd id="pl-steady">—</dd></div>
         </dl>
         <p id="pl-verdict" class="pl-verdict">—</p>
       </div>
       <div class="pl-views">
-        <div class="pl-view"><div class="chart-heading"><h3>Attitude</h3><span id="pl-clock">0.0 s</span></div><canvas id="pl-attitude" role="img" aria-label="The glider drawn at its pitch attitude, with the flight path and the angle of attack between them"></canvas></div>
-        <div class="pl-view"><div class="chart-heading"><h3>Angle of attack and pitch rate</h3></div><canvas id="pl-trace" role="img" aria-label="Angle of attack in degrees and pitch rate in degrees per second against time"></canvas></div>
-        <div class="pl-view"><div class="chart-heading"><h3>Eigenvalues</h3><span class="pl-legend"><i class="k sp"></i> short period <i class="k ph"></i> phugoid <i class="k ap"></i> approximation <i class="k re"></i> stable, not oscillating <i class="k un"></i> unstable</span></div><canvas id="pl-roots" role="img" aria-label="The four eigenvalues in the complex plane"></canvas></div>
+        <div class="pl-view"><div class="chart-heading"><h3 data-i18n="pl.attitude">Attitude</h3><span id="pl-clock">0.0 s</span></div><canvas id="pl-attitude" role="img" aria-label="The glider drawn at its pitch attitude, with the flight path and the angle of attack between them" data-i18n-label="pl.ariaAttitude"></canvas></div>
+        <div class="pl-view"><div class="chart-heading"><h3 data-i18n="pl.trace">Angle of attack and pitch rate</h3></div><canvas id="pl-trace" role="img" aria-label="Angle of attack in degrees and pitch rate in degrees per second against time" data-i18n-label="pl.ariaTrace"></canvas></div>
+        <div class="pl-view"><div class="chart-heading"><h3 data-i18n="pl.roots">Eigenvalues</h3><span class="pl-legend"><i class="k sp"></i> <span data-i18n="pl.kSp">short period</span> <i class="k ph"></i> <span data-i18n="pl.kPh">phugoid</span> <i class="k ap"></i> <span data-i18n="pl.kAp">approximation</span> <i class="k re"></i> <span data-i18n="pl.kRe">stable, not oscillating</span> <i class="k un"></i> <span data-i18n="pl.kUn">unstable</span></span></div><canvas id="pl-roots" role="img" aria-label="The four eigenvalues in the complex plane" data-i18n-label="pl.ariaRoots"></canvas></div>
       </div>
     </div>
   </section>

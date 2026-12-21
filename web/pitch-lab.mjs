@@ -1,4 +1,4 @@
-import { onLang } from './i18n.mjs';
+import { onLang, t } from './i18n.mjs';
 import createFlight from './physics.mjs';
 
 /* The pitch laboratory: the rigid-body model of src/pitch.c through src/pitch_lab.c. JavaScript only draws and
@@ -204,14 +204,14 @@ function drawAttitude() {
   ctx.stroke();
   ctx.fillStyle = '#243f43';
   ctx.textBaseline = 'top';
-  ctx.fillText(`θ attitude ${fmt(lab.theta, 2)}°`, 12, 10);
+  ctx.fillText(t('pl.theta', { v: fmt(lab.theta, 2) }), 12, 10);
   ctx.fillStyle = '#336960';
-  ctx.fillText(`γ path ${fmt(lab.gamma, 2)}°  ·  V ${fmt(lab.v, 1)} m/s`, 12, 30);
+  ctx.fillText(t('pl.gamma', { g: fmt(lab.gamma, 2), v: fmt(lab.v, 1) }), 12, 30);
   ctx.fillStyle = '#a3473a';
   ctx.fillText(`α = θ − γ  ${fmt(lab.alpha, 2)}°`, 12, 50);
   ctx.fillStyle = '#566663';
   ctx.textBaseline = 'bottom';
-  ctx.fillText('true angles · ● centre of gravity', 12, h - 8);
+  ctx.fillText(t('pl.trueAngles'), 12, h - 8);
 }
 
 // Alpha and q against time, two panels with their own axes and units.
@@ -292,9 +292,9 @@ function drawTrace() {
   ctx.textAlign = 'right';
   ctx.fillText(`${RUN} s`, right, h - 28);
   ctx.textAlign = 'center';
-  ctx.fillText('time', (left + right) / 2, h - 28);
+  ctx.fillText(t('pl.time'), (left + right) / 2, h - 28);
   ctx.textAlign = 'left';
-  ctx.fillText('dashed: steady α (top), zero (bottom)', left, h - 6);
+  ctx.fillText(t('pl.dashed'), left, h - 6);
 }
 
 // The four eigenvalues in the complex plane, with the two-state approximation of the short period.
@@ -332,14 +332,14 @@ function drawRoots() {
   ctx.textAlign = 'right';
   ctx.fillText(String(x1), right, bottom + 4);
   ctx.textAlign = 'center';
-  ctx.fillText('real part [1/s] · shaded: unstable', (left + right) / 2, bottom + 20);
+  ctx.fillText(t('pl.real'), (left + right) / 2, bottom + 20);
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
   ctx.fillText(`${y1}`, left - 6, top + 4);
   ctx.fillText(`${y0}`, left - 6, bottom - 4);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'bottom';
-  ctx.fillText('imaginary [rad/s]', left, top - 6);
+  ctx.fillText(t('pl.imag'), left, top - 6);
   /**
    * @param {number} re
    * @param {number} im
@@ -407,29 +407,29 @@ function render() {
   const lambda = Math.max(...[0, 1, 2, 3].map((i) => now[`re${i}`]));
   $('pl-sp').textContent = lab.oscillatory
     ? `${fmt(lab.spWn, 3)} rad/s · ζ ${fmt(lab.spZeta, 3)}`
-    : 'not an oscillation';
+    : t('pl.notOsc');
   $('pl-approx').textContent = `${fmt(lab.approxWn, 3)} rad/s · ζ ${fmt(lab.approxZeta, 3)}`;
-  $('pl-ph').textContent = lab.oscillatory ? `${fmt(lab.phPeriod, 2)} s` : 'not an oscillation';
+  $('pl-ph').textContent = lab.oscillatory ? `${fmt(lab.phPeriod, 2)} s` : t('pl.notOsc');
   $('pl-ph-theory').textContent =
     Number.isFinite(lab.phTheory) && lab.margin > 0
       ? `${fmt(lab.phTheory, 2)} s`
-      : '— (needs a positive margin)';
+      : t('pl.needMargin');
   $('pl-verdict').textContent = unstable
-    ? `Diverges: real eigenvalue +${fmt(lambda, 3)} /s — the centre of gravity is behind the neutral point`
+    ? t('pl.diverges', { l: fmt(lambda, 3) })
     : Math.abs(lab.margin) < 1e-9
-      ? 'Neutral: one eigenvalue is zero'
-      : 'Stable: every eigenvalue has a negative real part';
+      ? t('pl.neutral')
+      : t('pl.stable');
   $('pl-verdict').dataset.tone = unstable ? 'warn' : '';
   $('pl-steady').textContent = Number.isFinite(lab.trimAlpha)
     ? `${fmt(lab.trimAlpha, 3)}°`
-    : '— (no trim at zero margin)';
+    : t('pl.noTrim');
   $('pl-status').textContent = lab.departed
-    ? `Departed at ${fmt(lab.time, 1)} s: |α| > 25° or airspeed out of range`
+    ? t('pl.departed', { s: fmt(lab.time, 1) })
     : running
-      ? `${experiment === 'step' ? 'Elevator step' : 'Nose kick'} · ${fmt(lab.time, 1)} s`
+      ? t(experiment === 'step' ? 'pl.running.step' : 'pl.running.kick', { s: fmt(lab.time, 1) })
       : lab.time > 0
-        ? `Observation complete · ${RUN} s`
-        : 'Trimmed at 4°. Step the elevator or kick the nose.';
+        ? t('pl.complete', { s: RUN })
+        : t('pl.trimmed');
   $('pl-clock').textContent = `${fmt(lab.time, 1)} s`;
   drawAttitude();
   drawTrace();
@@ -468,7 +468,10 @@ $('pl-kick').addEventListener('click', () => {
   coachTick('kick');
   start('kick');
 });
-onLang(renderCoach);
+onLang(() => {
+  renderCoach();
+  render();
+});
 $('pl-reset').addEventListener('click', () => {
   reset();
   render();
@@ -486,5 +489,5 @@ try {
   render();
   requestAnimationFrame(step);
 } catch {
-  $('pl-status').textContent = 'Pitch model unavailable — reload the page to retry';
+  $('pl-status').textContent = t('pl.fail');
 }
