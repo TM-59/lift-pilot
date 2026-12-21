@@ -385,9 +385,20 @@ async function flyFerry(context, origin, track, path) {
     /** @type {string[]} */
     quietAfter = [];
   let shot = false,
+    gaugeSeen = false,
     frames = 0;
+  /** @type {Set<string>} the landing moments already photographed (#66) */
+  const cheerShots = new Set();
+  if (path.shots) fs.mkdirSync('build/cheer-shots', { recursive: true });
   while (frames++ < 6000) {
     snap = await snapshot(page);
+    const moment = snap.cheerLog[snap.cheerLog.length - 1];
+    if (path.shots && snap.cheerShown && moment && !cheerShots.has(moment.kind)) {
+      cheerShots.add(moment.kind);
+      await page
+        .locator('.scene')
+        .screenshot({ path: `build/cheer-shots/${moment.kind}-${moment.hop}.jpg`, type: 'jpeg' });
+    }
     if (snap.sceneId) {
       const id = snap.sceneId;
       if (!seen.length || seen[seen.length - 1] !== id) seen.push(id);
@@ -399,7 +410,18 @@ async function flyFerry(context, origin, track, path) {
         );
         if (path.shots && id === 'mill') await capture(page, 'ferry-mill');
       }
-      if (id === 'coast') break;
+      if (id === 'coast') {
+        // The yard (#68): every hop and the totals, written plainly.
+        check(
+          (await page.locator('#story-result li').count()) === 5 &&
+            /arrives (with|without) her motor/.test(
+              (await page.locator('#story-result').textContent()) ?? '',
+            ) &&
+            (await page.locator('#story-result').evaluate((el) => el.classList.contains('quiet'))),
+          'the yard lists the five hops and the motor, quietly',
+        );
+        break;
+      }
       const option = id === 'weir' ? path.weir : id === 'mill' ? path.mill : 0;
       await page.locator('#story-options button').nth(option).click();
       if (HEAVY.includes(id)) {
@@ -420,6 +442,16 @@ async function flyFerry(context, origin, track, path) {
       (await page.locator('#throttle').isEnabled())
     )
       await page.locator('#throttle').fill(throttle);
+    if (!gaugeSeen && snap.hop === 0 && snap.x > 600) {
+      // The approach gauge (#67): in the corner, the same distance as the instruments below.
+      gaugeSeen = true;
+      check(
+        (await page.locator('#gauge').isVisible()) &&
+          (await page.locator('#g-dist').textContent()) ===
+            (await page.locator('#f-strip').textContent()),
+        'the approach gauge shows the C distance to the strip',
+      );
+    }
     if (path.shots && !shot && snap.hop === 1 && snap.x > 1200) {
       shot = true;
       await capture(page, 'ferry-flight');
@@ -434,6 +466,32 @@ async function flyFerry(context, origin, track, path) {
       snap.heavyLog.every((h) => !h.bannerShown && h.banner !== 1),
     'heavy scenes logged quiet',
   );
+  // The landing moments (#66): a strip made fills the view only where C raised its banner, never into a heavy
+  // scene or the ending; every outlanding is marked; the heavy scenes open with a quiet mark.
+  const made = snap.cheerLog.filter((c) => c.kind === 'made');
+  check(
+    made.length === snap.loud &&
+      made.every((c) => c.scene && !HEAVY.includes(c.scene) && c.scene !== 'coast'),
+    `strip made shown ${made.length} times, C banners ${snap.loud}, none into a heavy scene`,
+  );
+  check(
+    snap.cheerLog.filter((c) => c.kind === 'out' || c.kind === 'trailer').length ===
+      snap.outlandings,
+    'every outlanding has its moment',
+  );
+  check(
+    snap.hopLog.length === 5 &&
+      snap.hopLog.reduce((a, r) => a + r.outs, 0) === snap.outlandings &&
+      snap.hopLog.every((r, i) => r.hop === i + 1),
+    'five hop results that add up to the C outlandings',
+  );
+  check(
+    // buyer follows the orchard scene (src/ferry.c ferry_answer); mill and doors open on landing.
+    ['mill', 'doors'].every((id) =>
+      snap.cheerLog.some((c) => c.scene === id && (c.kind === 'landed' || c.kind === 'trailer')),
+    ),
+    'heavy scenes open with a quiet landing mark',
+  );
   const ending = path.mill === 0 ? 'reading glasses' : 'logbook under your arm';
   check((snap.sceneText ?? '').includes(ending), `ending for mill=${path.mill}`);
   check(snap.pulled === path.mill && snap.route === path.weir, 'choices reached C');
@@ -445,6 +503,7 @@ async function flyFerry(context, origin, track, path) {
     outlandings: snap.outlandings,
     trailered: snap.trailered,
     low: +snap.low.toFixed(1),
+    moments: snap.cheerLog.map((c) => `${c.kind}:${c.hop}`).join(' '),
   };
   await page.getByRole('button', { name: 'Start again' }).click();
   check((await snapshot(page)).sceneId === 'hangar', 'start again returns to the hangar');
