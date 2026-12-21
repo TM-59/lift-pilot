@@ -959,6 +959,20 @@ async function langCheck(browser, origin, track) {
     await button.click();
     await ready(page, `${origin}/`);
     check((await snapshot(page)).lang === 'en', `${name}: the language is not stored`);
+    // The scenes are in the dictionary (#76): the first scene in Japanese, and again in English after the switch.
+    await ready(page, `${origin}/?lang=ja`);
+    await page.locator('#welcome-start').click();
+    check(
+      (await page.locator('#story-title').textContent()) === '上の原っぱ、日の出前' &&
+        (await page.locator('#story-options button').first().textContent()) === '離陸する',
+      `${name}: the first scene in Japanese`,
+    );
+    await page.locator('#lang').click();
+    check(
+      (await page.locator('#story-title').textContent()) === 'Upper Field, before sunrise' &&
+        ((await snapshot(page)).sceneText ?? '').includes("They're not in the sale."),
+      `${name}: the open scene follows the switch`,
+    );
     out[name] = { start: ja.lang, switched: en.lang, untranslated: ja.untranslated };
     await ctx.close();
   }
