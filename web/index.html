@@ -12,7 +12,7 @@
 <header class="topbar">
   <a class="brand" href="./" aria-label="Lift Pilot home"><span class="brandmark" aria-hidden="true">↗</span> LIFT <strong>PILOT</strong></a>
   <span class="eyebrow">A SMALL FLIGHT LABORATORY</span>
-  <span class="header-end"><button type="button" id="lang" lang="ja" data-i18n="lang.switch" data-i18n-label="lang.switchLabel" aria-label="Show the page in Japanese">日本語</button><a class="about-link" href="#field-notes">How it flies <span aria-hidden="true">↘</span></a><button type="button" id="mute" aria-pressed="false" aria-label="Mute music" title="Music on · M mutes">♪</button></span>
+  <span class="header-end"><button type="button" id="lang" lang="ja" data-i18n="lang.switch" data-i18n-label="lang.switchLabel" aria-label="Show the page in Japanese">日本語</button><button type="button" id="howto-open" data-i18n-label="howto.open" aria-label="How to play" aria-haspopup="dialog">?</button><a class="about-link" href="#field-notes">How it flies <span aria-hidden="true">↘</span></a><button type="button" id="mute" aria-pressed="false" aria-label="Mute music" title="Music on · M mutes">♪</button></span>
 </header>
 <main>
   <section class="intro"><div><p class="eyebrow">01 / THE APPROACH</p><h1>Less engine.<br><em>More understanding.</em></h1></div>
@@ -23,6 +23,7 @@
       <div class="guide" id="guide">
         <p><span class="guide-key">GOAL</span> <span id="goal-line">Loading the flight model…</span></p>
         <p><span class="guide-key">NEXT</span> <span id="next-step" aria-live="polite">Wait a moment.</span></p>
+        <button type="button" id="coach-skip" hidden data-i18n="coach.skip">Skip the practice</button>
       </div>
       <div class="scene">
         <canvas id="scene" width="1080" height="470" role="img" aria-label="Illustrated flight view. Altitude and distance are on the measured plot below."></canvas>
@@ -96,6 +97,8 @@
       <p>A second, rigid-body model: the glider now has a pitch attitude and a pitch rate, and the angle of attack is whatever the pitching moment makes it. Move the centre of gravity, step the elevator or kick the nose, and compare the motion with its eigenvalues.</p></div>
     <div class="pl-grid">
       <div class="pl-controls">
+        <div class="pl-coach" id="pl-coach"><p class="pl-coach-title" data-i18n="plab.title">HOW TO READ THIS LABORATORY</p><p class="pl-coach-model" data-i18n="plab.model">A second model: a rigid body with a pitch attitude and a pitch rate. The flight above is a point mass; the two are never combined.</p>
+          <ol id="pl-coach-list"><li data-step="margin" data-i18n="plab.margin">Move the centre of gravity (static margin).</li><li data-step="step" data-i18n="plab.step">Step the elevator.</li><li data-step="read" data-i18n="plab.read">Read the middle chart to the end: α in ° and pitch rate q in °/s against time t in s.</li><li data-step="kick" data-i18n="plab.kick">Kick the nose and compare the eigenvalues on the right.</li></ol></div>
         <label for="pl-margin">Static margin (centre of gravity ahead of the neutral point) <output id="pl-margin-value" for="pl-margin">0.15</output></label>
         <input id="pl-margin" type="range" min="-0.10" max="0.30" step="0.01" value="0.15" disabled>
         <div class="range-ends"><span>−0.10 behind</span><span>0 neutral</span><span>0.30 ahead</span></div>
@@ -122,6 +125,19 @@
   </section>
   <section id="field-notes" class="field-notes"><p class="eyebrow">FIELD NOTES</p><div><h2>Height is energy in reserve.</h2><p>Raise the nose and speed can become height. Go beyond the stall angle and lift falls while drag rises. The speed–height experiment adds 10% airspeed to a trimmed glide; the measured trace shows the resulting phugoid.</p></div><div><h3>A deliberately small model</h3><p>Point-mass motion, RK4 at 0.02 s, constant air density and a parabolic drag polar. No thermals or roll; pitch-rate dynamics only in the pitch laboratory, which is a separate rigid-body model. In the last ferry, wind and sinking air move the whole air mass at a constant speed; the glider's equations are the same. Flight simulation for exploration; not flight instruction.</p><a href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/lift-to-drag-l-d-ratio/" target="_blank" rel="noreferrer">Read about lift / drag at NASA ↗</a></div></section>
 </main>
+<dialog id="howto" aria-labelledby="howto-title">
+  <h2 id="howto-title" data-i18n="howto.title">How to play</h2>
+  <ul>
+    <li data-i18n="howto.nose">Nose: + / W raises it, − / S lowers it. It sets the angle of attack α, and α follows over about a second.</li>
+    <li data-i18n="howto.motor">Motor: Motor 100% / R climbs while the battery lasts, Motor 0% / F glides. P pauses, M mutes the music.</li>
+    <li data-i18n="howto.land">Landing: touch down on the ochre strip with a sink under 2 m/s.</li>
+    <li data-i18n="howto.ferry">The last ferry: five hops. The gauge in the corner shows the strip, the battery and LOW (the glide needed is steeper than the glide made).</li>
+    <li data-i18n="howto.demo">Experiments fly themselves with the controls locked; they are not your landings.</li>
+    <li data-i18n="howto.pitch">Pitch laboratory: a separate rigid-body model. Move the centre of gravity, step the elevator, read α and q against time.</li>
+  </ul>
+  <p class="howto-note" data-i18n="howto.note">Nothing here is saved: a new page starts the practice again.</p>
+  <div class="howto-actions"><button type="button" id="howto-practice" class="howto-button" data-i18n="howto.practice">Practise the controls again</button><button type="button" id="howto-close" class="primary howto-button" data-i18n="howto.close">Close</button></div>
+</dialog>
 <footer><span>LIFT PILOT <span class="muted">/ C11 flight dynamics</span></span><span>Take your time. Keep your airspeed.</span></footer>
 <noscript>This interactive flight laboratory requires JavaScript and WebAssembly. The terminal simulator remains available from the repository.</noscript>
 <script type="module" src="app.mjs"></script>
