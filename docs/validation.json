@@ -1,6 +1,6 @@
 {
-  "checks": 160,
-  "seconds": 1876.101358727,
+  "checks": 192,
+  "seconds": 1713.6871109830001,
   "equivalence": {
     "rows": 903,
     "fields": 18,
@@ -24,12 +24,12 @@
     "onRunway": 1
   },
   "manual": {
-    "time": 1.4800000000000009,
+    "time": 1.660000000000001,
     "command": 5,
     "throttle": 0.05
   },
   "phugoid": {
-    "time": 29.99999999999945,
+    "time": 30.059999999999448,
     "samples": 139
   },
   "ferry": [
@@ -39,10 +39,11 @@
         "mill": 0
       },
       "scenes": 7,
-      "time": 1318.7,
+      "time": 1321.2,
       "outlandings": 9,
       "trailered": 3,
-      "low": 10.1
+      "low": 12.7,
+      "moments": "out:1 out:1 trailer:1 out:2 out:2 trailer:2 landed:3 out:4 out:4 trailer:4 landed:5"
     },
     {
       "path": {
@@ -50,10 +51,11 @@
         "mill": 1
       },
       "scenes": 7,
-      "time": 998.4,
+      "time": 987.7,
       "outlandings": 9,
       "trailered": 3,
-      "low": 361.8
+      "low": 345.2,
+      "moments": "out:1 out:1 trailer:1 made:2 landed:3 out:4 out:4 trailer:4 out:5 out:5 trailer:5"
     }
   ],
   "phone": {
@@ -132,6 +134,18 @@
       "overflow": false,
       "canvas": 376,
       "departAt": 9.28
+    }
+  },
+  "language": {
+    "pc": {
+      "start": "ja",
+      "switched": "en",
+      "untranslated": 0
+    },
+    "portrait": {
+      "start": "ja",
+      "switched": "en",
+      "untranslated": 0
     }
   },
   "screenshots": [
