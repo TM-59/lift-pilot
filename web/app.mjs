@@ -115,12 +115,7 @@ let ferry = false,
 /** @type {HeavyEntry[]} */
 const heavyLog = [];
 const radToDeg = 180 / Math.PI;
-const modeNames = ['MANUAL APPROACH', 'TRIMMED LANDING', 'SPEED ↔ HEIGHT'];
-const notes = [
-  'An unpowered approach from 100 m. Land with sink below 2 m/s and a shallow path angle.',
-  'Fixed 4° angle of attack, throttle off. The runway is placed from a dry run of the same model. Controls are locked during the demonstration.',
-  'A trimmed glide at 3,000 m with 10% extra airspeed. Watch a 120 s phugoid experiment. Controls are locked; there is no autopilot in manual flight.',
-];
+// The mode names and notes are lab.mode.N / lab.note.N in web/i18n.mjs (#74).
 
 // ------------------------------------------------------------------ the last ferry: words
 // Scenes open where the C ferry says (src/ferry.c); the words live here. Index = FS_* in src/ferry.h.
@@ -610,7 +605,7 @@ function drawScene() {
     ctx.stroke();
     ctx.fillStyle = '#203b3b';
     ctx.fillText(
-      ferry ? `STRIP · ${length.toFixed(0)} m` : 'RUNWAY · 300 m',
+      ferry ? t('lab.canvasStrip', { len: length.toFixed(0) }) : t('lab.canvasRunway'),
       Math.max(8, Math.min(w - 130, runwayX)),
       ground + 20,
     );
@@ -711,9 +706,9 @@ function drawPlot() {
   }
   ctx.textAlign = 'left';
   ctx.fillStyle = '#3c5a53';
-  ctx.fillText(phugoid ? 'V [m/s]' : 'h [m]', 5, top - 10);
+  ctx.fillText(phugoid ? t('plot.v') : t('plot.h'), 5, top - 10);
   ctx.textAlign = 'right';
-  ctx.fillText(phugoid ? 'Time t [s]' : 'Distance x [m]', w - right, h - 4);
+  ctx.fillText(phugoid ? t('plot.t') : t('plot.x'), w - right, h - 4);
   ctx.strokeStyle = '#336960';
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -728,23 +723,18 @@ function drawPlot() {
   ctx.arc(x(phugoid ? state.time : state.x), y(phugoid ? state.v : state.h), 3, 0, 2 * Math.PI);
   ctx.fill();
   $('chart-title').textContent = ferry
-    ? 'This hop, measured'
+    ? t('plot.titleFerry')
     : phugoid
-      ? 'Speed becomes height'
-      : 'The path you fly';
+      ? t('plot.titlePhugoid')
+      : t('plot.titleLab');
   const legend = $('chart-legend').lastChild;
-  if (legend) legend.textContent = phugoid ? ' Airspeed V [m/s]' : ' Altitude h [m]';
-  plot.setAttribute(
-    'aria-label',
-    phugoid
-      ? 'Measured airspeed in metres per second versus time in seconds'
-      : 'Measured altitude in metres versus distance in metres',
-  );
+  if (legend) legend.textContent = ` ${phugoid ? t('plot.legendV') : t('plot.legendH')}`;
+  plot.setAttribute('aria-label', phugoid ? t('plot.ariaV') : t('plot.ariaH'));
   $('plot-note').textContent = phugoid
-    ? '120 s observation · +10% initial speed · solid line = measured airspeed'
+    ? t('plot.notePhugoid')
     : ferry
-      ? 'Ground distance in this hop · strip = ochre band · dashed = the glide you are making, back from the aim point'
-      : 'Independent axis scales · runway = ochre band · past flight = solid line';
+      ? t('plot.noteFerry')
+      : t('plot.noteLab');
 }
 
 // ------------------------------------------------------------------ readouts
@@ -1158,12 +1148,11 @@ function flightStep({ x, h, sink, stall, cmd, thr, strip, length, motorLeft, low
   return { next: t('step.ok'), tone: 'ok', target: null };
 }
 function guide() {
-  if (!state)
-    return { goal: 'Loading the flight model…', next: 'Wait a moment.', tone: 'ok', target: null };
+  if (!state) return { goal: t('lab.loading'), next: t('lab.wait'), tone: 'ok', target: null };
   if (!$('welcome').hidden)
     return {
-      goal: 'Pick a flight: the story or the flight laboratory.',
-      next: 'Tap “Fly the last ferry” to begin.',
+      goal: t('lab.pick'),
+      next: t('lab.pickNext'),
       tone: 'ok',
       target: 'welcome',
     };
@@ -1222,33 +1211,24 @@ function guide() {
     };
   }
   if (state.mode === 1 || state.mode === 2) {
-    const goal =
-      state.mode === 1
-        ? 'Watch a trimmed landing: a fixed 4° nose, no motor.'
-        : 'Watch 10% extra speed trade with height for 120 s.';
+    const goal = state.mode === 1 ? t('lab.goalDemo') : t('lab.goalPhugoid');
     if (done())
       return {
         goal,
-        next:
-          state.mode === 1
-            ? t('demo.landed')
-            : 'Done. Tap “Fly again” to fly the approach yourself.',
+        next: state.mode === 1 ? t('demo.landed') : t('lab.phugoidDone'),
         tone: 'ok',
         target: 'toggle',
       };
     if (paused)
       return {
         goal,
-        next: 'Paused. Tap “Resume flight” (or P) to watch on.',
+        next: t('lab.pausedWatch'),
         tone: 'ok',
         target: 'toggle',
       };
     return {
       goal,
-      next:
-        state.mode === 1
-          ? t('demo.flying')
-          : 'Controls are locked; watch the chart below the view.',
+      next: state.mode === 1 ? t('demo.flying') : t('lab.locked'),
       tone: 'ok',
       target: null,
     };
@@ -1256,40 +1236,40 @@ function guide() {
   if (state.status) {
     if (state.status === 2)
       return {
-        goal: 'Land gently on the runway.',
-        next: 'Hard landing (sink 2 m/s or more). Tap “Fly again”; flare (+) low down.',
+        goal: t('lab.goalLand'),
+        next: t('lab.hard'),
         tone: 'warn',
         target: 'toggle',
       };
     if (!state.onRunway)
       return {
-        goal: 'Land gently on the runway.',
-        next: 'Gentle, but off the runway. Tap “Fly again”; aim for the ochre band.',
+        goal: t('lab.goalLand'),
+        next: t('lab.offRunway'),
         tone: 'ok',
         target: 'toggle',
       };
     return {
-      goal: 'Landed gently on the runway.',
-      next: 'Done. Tap “Fly again”, or try the last ferry.',
+      goal: t('lab.landedGoal'),
+      next: t('lab.landedNext'),
       tone: 'ok',
       target: 'toggle',
     };
   }
   const runwayGoal =
     state.x >= state.runway
-      ? 'Land on the runway: you are over it.'
-      : `Land on the runway, ${(state.runway - state.x).toFixed(0)} m ahead, sink under 2 m/s.`;
+      ? t('lab.over')
+      : t('lab.ahead', { m: (state.runway - state.x).toFixed(0) });
   if (paused && !state.time)
     return {
-      goal: 'Land gently on the runway: sink under 2 m/s.',
-      next: 'Tap “Start flying”, then set the nose with − / +; 4° glides best.',
+      goal: t('lab.startGoal'),
+      next: t('lab.startNext'),
       tone: 'ok',
       target: 'toggle',
     };
   if (paused)
     return {
       goal: runwayGoal,
-      next: 'Paused. Tap “Resume flight” (or P) to fly on.',
+      next: t('lab.pausedFly'),
       tone: 'ok',
       target: 'toggle',
     };
@@ -1361,39 +1341,42 @@ function render() {
   if (!state) return;
   if (ferry) renderFerry();
   else {
-    $('mode-name').textContent = modeNames[state.mode];
-    $('controls-eyebrow').textContent = 'YOUR CONTROLS';
-    $('controls-title').innerHTML = 'Small inputs.<br>Watch what follows.';
-    $('scene-caption').textContent = 'Illustrated landscape · schematic ground line';
-    $('view-corner').textContent = 'STILL AIR · LONGITUDINAL FLIGHT';
+    $('mode-name').textContent = t(`lab.mode.${state.mode}`);
+    $('controls-eyebrow').textContent = t('lab.controls');
+    $('controls-title').replaceChildren(
+      t('lab.title1'),
+      document.createElement('br'),
+      t('lab.title2'),
+    );
+    $('scene-caption').textContent = t('lab.caption');
+    $('view-corner').textContent = t('lab.corner');
     $('low').hidden = true;
     $('banner').hidden = true;
     let label = paused
       ? state.time
-        ? 'Flight paused'
-        : 'Ready for approach'
+        ? t('lab.sPaused')
+        : t('lab.sReady')
       : state.throttle > 0
-        ? 'Powered flight'
-        : 'Gliding';
+        ? t('lab.sPowered')
+        : t('lab.sGliding');
     if (state.status)
       label =
         state.status === 2
-          ? 'Hard landing — reset to try again'
+          ? t('lab.sHard')
           : state.onRunway
             ? state.mode === 1
               ? t('demo.status')
-              : 'Gentle landing · on runway'
-            : 'Gentle touchdown · off runway';
-    else if (done()) label = 'Observation complete · 120 s';
+              : t('lab.sGentle')
+            : t('lab.sOff');
+    else if (done()) label = t('lab.sComplete');
     $('status').textContent = label;
     $('toggle').innerHTML = done()
-      ? 'Fly again <span aria-hidden="true">↗</span>'
+      ? `${t('lab.again')} <span aria-hidden="true">↗</span>`
       : paused
-        ? `${state.time ? 'Resume flight' : 'Start flying'} <span aria-hidden="true">↗</span>`
-        : 'Pause flight Ⅱ';
-    $('experiment-note').textContent = notes[state.mode];
-    $('control-note').textContent =
-      'Pitch commands the angle of attack, not the flight path. Give the aircraft time to respond.';
+        ? `${state.time ? t('ferry.resume') : t('lab.start')} <span aria-hidden="true">↗</span>`
+        : t('ferry.pause');
+    $('experiment-note').textContent = t(`lab.note.${state.mode}`);
+    $('control-note').textContent = t('lab.controlNote');
   }
   $('clock').textContent =
     `${String(Math.floor(state.time / 60)).padStart(2, '0')}:${(state.time % 60).toFixed(1).padStart(4, '0')}`;
@@ -1622,9 +1605,8 @@ try {
   reset();
   requestAnimationFrame(frame);
 } catch {
-  $('status').textContent = 'Flight model unavailable — reload to retry';
-  $('goal-line').textContent = 'The flight model could not load.';
-  $('next-step').textContent = 'Reload the page to try again.';
-  $('experiment-note').textContent =
-    'The flight model could not load. Serve the built files over HTTP with WebAssembly enabled.';
+  $('status').textContent = t('fail.status');
+  $('goal-line').textContent = t('fail.goal');
+  $('next-step').textContent = t('fail.next');
+  $('experiment-note').textContent = t('fail.note');
 }
