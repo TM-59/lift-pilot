@@ -934,6 +934,12 @@ async function langCheck(browser, origin, track) {
     // The ferry instruments are in the dictionary (#75): Japanese labels now, English after the switch.
     const stripLabel = page.locator('[data-i18n="ftel.strip"]');
     check((await stripLabel.textContent()) === '滑走路まで', `${name}: ferry labels in Japanese`);
+    // The entry and the laboratory are in the dictionary too (#74).
+    check(
+      (await page.locator('#welcome-lab').textContent()) === '飛行の実験室を開く' &&
+        (await page.locator('[data-i18n="tel.airspeed"]').textContent()) === '対気速度',
+      `${name}: entry and laboratory words in Japanese`,
+    );
     await page.screenshot({ path: `build/lang-shots/${name}-ja.jpg`, type: 'jpeg', quality: 85 });
     await button.click();
     const en = await snapshot(page);
