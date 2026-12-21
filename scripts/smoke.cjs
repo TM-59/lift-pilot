@@ -204,11 +204,25 @@ async function run() {
   check((await snapshot(page)).time === paused.time, 'pause freezes C state');
   await capture(page, 'manual-flight');
   await page.getByRole('button', { name: 'Trimmed landing', exact: true }).click();
-  await page.clock.runFor(94000);
+  await page.clock.runFor(2000);
+  // The demonstration (#70): the controls say they are locked and the guide says it flies itself.
+  check(
+    (await page.locator('.demo-lock').isVisible()) &&
+      (await page.locator('#pitch').isDisabled()) &&
+      /flies itself/.test((await snapshot(page)).guide.next),
+    'the demonstration shows its lock',
+  );
+  await page.clock.runFor(92000);
   const landing = await snapshot(page);
   check(landing.status === 1 && landing.onRunway === 1, 'UI demo lands gently on runway');
   check(landing.sink < 2 && Math.abs(landing.gamma) < 0.15, 'landing matches C thresholds');
   check(landing.paused, 'touchdown stops simulation');
+  check(
+    (await page.locator('#status').textContent()) === 'Demonstration landed · on runway' &&
+      /not your landing/.test(landing.guide.next) &&
+      !(await page.locator('.demo-lock').isVisible()),
+    'the demonstration landing is not counted as the player’s',
+  );
   await capture(page, 'landing');
   await page.getByRole('button', { name: 'Speed ↔ height', exact: true }).click();
   await page.clock.runFor(30000);
@@ -326,6 +340,7 @@ async function run() {
   const guide = await guideCheck(browser, origin, track);
   const pitchLab = await pitchLabCheck(browser, origin, track);
   const language = await langCheck(browser, origin, track);
+  const practice = await practiceCheck(browser, origin, track);
   check(errors.length === 0, `console/page errors ${errors.join(';')}`);
   check(external.length === 0, 'no external requests');
   const result = {
@@ -348,6 +363,7 @@ async function run() {
     guide,
     pitchLab,
     language,
+    practice,
     screenshots: fs
       .readdirSync('docs/images')
       .filter((file) => file.endsWith('.jpg'))
@@ -392,6 +408,16 @@ async function flyFerry(context, origin, track, path) {
   if (path.shots) fs.mkdirSync('build/cheer-shots', { recursive: true });
   while (frames++ < 6000) {
     snap = await snapshot(page);
+    if (snap.firstShown) {
+      // What is new on this hop (#71): read, then "Got it" (the flight is not held meanwhile).
+      if (path.shots && !cheerShots.has(`first-${snap.hop}`)) {
+        cheerShots.add(`first-${snap.hop}`);
+        await page
+          .locator('.scene')
+          .screenshot({ path: `build/cheer-shots/first-${snap.hop + 1}.jpg`, type: 'jpeg' });
+      }
+      await page.locator('#first-ok').click();
+    }
     const moment = snap.cheerLog[snap.cheerLog.length - 1];
     if (path.shots && snap.cheerShown && moment && !cheerShots.has(moment.kind)) {
       cheerShots.add(moment.kind);
@@ -492,6 +518,14 @@ async function flyFerry(context, origin, track, path) {
     ),
     'heavy scenes open with a quiet landing mark',
   );
+  // The first appearances (#71): the approach and the battery on the first hop, each condition once, one choice hint.
+  check(
+    snap.firstLog[0] === 'approach' &&
+      snap.firstLog[1] === 'battery' &&
+      new Set(snap.firstLog).size === snap.firstLog.length &&
+      snap.firstLog.includes('choice'),
+    `first appearances explained once: ${snap.firstLog.join(',')}`,
+  );
   const ending = path.mill === 0 ? 'reading glasses' : 'logbook under your arm';
   check((snap.sceneText ?? '').includes(ending), `ending for mill=${path.mill}`);
   check(snap.pulled === path.mill && snap.route === path.weir, 'choices reached C');
@@ -504,6 +538,7 @@ async function flyFerry(context, origin, track, path) {
     trailered: snap.trailered,
     low: +snap.low.toFixed(1),
     moments: snap.cheerLog.map((c) => `${c.kind}:${c.hop}`).join(' '),
+    firsts: snap.firstLog.join(' '),
   };
   await page.getByRole('button', { name: 'Start again' }).click();
   check((await snapshot(page)).sceneId === 'hangar', 'start again returns to the hangar');
@@ -752,6 +787,73 @@ run()
     server.close();
   });
 
+// The first manual flight (#69): the guide asks for each control once and moves on when C shows it used;
+// the angle of attack is seen following the command. Photographs go to build/coach-shots (ignored by git).
+/**
+ * @param {import('playwright').Browser} browser
+ * @param {string} origin
+ * @param {(page: import('playwright').Page) => void} track
+ */
+async function practiceCheck(browser, origin, track) {
+  fs.mkdirSync('build/coach-shots', { recursive: true });
+  /** @type {Record<string, object>} */
+  const out = {};
+  /** @type {[string, string, { width: number, height: number }][]} */
+  const views = [
+    ['pc', 'en', { width: 1280, height: 720 }],
+    ['portrait', 'ja', { width: 390, height: 844 }],
+  ];
+  for (const [name, lang, viewport] of views) {
+    const phone = name === 'portrait';
+    const ctx = await browser.newContext({
+      viewport,
+      deviceScaleFactor: 1,
+      isMobile: phone,
+      hasTouch: phone,
+    });
+    const page = await ctx.newPage();
+    track(page);
+    await ready(page, `${origin}/?lang=${lang}`);
+    await page.locator('#welcome-lab').click();
+    await page.locator('#toggle').click();
+    /** @type {string[]} */
+    const asked = [];
+    for (const [i, want] of ['up', 'down', 'motor-full', 'motor-off'].entries()) {
+      const before = await snapshot(page);
+      check(
+        before.practice === i && before.guide.target === want && before.guide.tone === 'coach',
+        `${name}: step ${i + 1} asks for ${want}`,
+      );
+      asked.push(before.guide.target ?? '');
+      await page.screenshot({
+        path: `build/coach-shots/${name}-${lang}-${i + 1}.jpg`,
+        type: 'jpeg',
+        quality: 85,
+      });
+      const target = page.locator('.next-target');
+      const range = await target.evaluate((el) => el instanceof HTMLInputElement);
+      if (range) await target.fill(want === 'motor-full' ? '100' : '0');
+      else await target.click();
+      const after = await snapshot(page);
+      if (want === 'up') {
+        // First-order lag: just after the step the angle of attack is still below the command, then follows it.
+        const lag = after.command - after.alpha * (180 / Math.PI);
+        await page.clock.runFor(3000);
+        const later = await snapshot(page);
+        check(
+          lag > 0.3 && Math.abs(later.command - later.alpha * (180 / Math.PI)) < lag,
+          `${name}: α follows the command (${lag.toFixed(2)}° behind at first)`,
+        );
+      }
+      check(after.practice === i + 1, `${name}: ${want} used moves the practice on`);
+    }
+    const done = await snapshot(page);
+    check(done.practice === 4 && done.guide.tone === 'coach', `${name}: practice done`);
+    out[name] = { lang, asked: asked.join(' ') };
+    await ctx.close();
+  }
+  return out;
+}
 // The language switch (#65): ?lang= and the header button change html lang and the switch's own words;
 // a reload without ?lang= starts again from the browser language (nothing is stored). The four views are
 // written to build/lang-shots (ignored by git) for the before/after comparison of the pull request.
