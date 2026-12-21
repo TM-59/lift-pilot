@@ -335,6 +335,78 @@ export const DICT = {
     'pl.ariaTrace': 'Angle of attack in degrees and pitch rate in degrees per second against time',
     'pl.ariaRoots': 'The four eigenvalues in the complex plane',
     'pl.label': 'Pitch laboratory',
+    'scene.hangar.title': 'Upper Field, before sunrise',
+    'scene.hangar.0':
+      "Battery's full. My own cells are in behind the seat. They're not in the sale.",
+    'scene.hangar.1': "Height first. The motor is for after you've made the mistake.",
+    'scene.hangar.2':
+      "Weir, Orchard, Mill, Ferry Point, then the coast. Their man says she'll be teaching circuits by Friday.",
+    'scene.hangar.3': 'He goes back into the hangar before the wheels leave the grass.',
+    'scene.hangar.note':
+      'Pitch (W/S or − +) sets the angle of attack; the motor (R/F) climbs while the battery lasts. Land on the strip, gently. If the glide you need gets steeper than the glide you are making, you are low.',
+    'scene.hangar.opt0': 'Take off',
+    'scene.weir.title': 'Weir Strip',
+    'scene.weir.0':
+      "Weir's behind you? Good. It's Ros, at the orchard. Joost's sister. He'll have told you I talk.",
+    'scene.weir.1':
+      "The quarry's blasting today. The air over the pit goes down like a bucket in a well, but it's the short way, you'd be here for lunch.",
+    'scene.weir.2':
+      'Or round Hob Ridge. Long and dull, and you climb out along the slope. Joost would say the ridge. Joost says the ridge about everything.',
+    'scene.weir.opt0': 'Cut across the quarry (the short way, sinking air)',
+    'scene.weir.opt1': 'Go round Hob Ridge (the long way, a higher climb-out)',
+    'scene.orchard.title': 'Orchard Strip',
+    'scene.orchard.0':
+      "Sit. Eat. The panels have been on your battery since you rolled to a stop, so you're not leaving hungry and you're not leaving flat.",
+    'scene.orchard.1':
+      "And listen to this, it came this morning. 'The Kestrel will join our training line. Students will begin circuits on Friday.'",
+    'scene.orchard.2': 'Circuits, Joost! Children going round and round in her!',
+    'scene.orchard.3': '…Circuits.',
+    'scene.orchard.4': 'Tell them the left brake grabs.',
+    'scene.orchard.note': "Ros's solar panels have topped up the battery.",
+    'scene.orchard.opt0': 'Stay the night',
+    'scene.buyer.title': 'A second letter',
+    'scene.buyer.0':
+      "It comes to Joost after dark. Ros reads it to you over the phone because he won't.",
+    'scene.buyer.1':
+      "'…the engine and instruments will be removed for resale. The airframe will be disposed of.'",
+    'scene.buyer.2': 'Disposed of. Like a fridge.',
+    'scene.buyer.3': 'He sat in her. He sat in her and asked me about the trim.',
+    'scene.buyer.4': "The club's debts come out of that money. It's signed. Fly her on.",
+    'scene.buyer.note': 'From Mill Strip on, the valley wind will be on the nose all the way down.',
+    'scene.buyer.opt0': 'Fly on to Mill Strip',
+    'scene.mill.title': 'Mill Strip',
+    'scene.mill.0':
+      "Joost's van is on the grass when you land. His toolbox is open before you've unstrapped.",
+    'scene.mill.1': "The contract says one motor glider. It doesn't say what's in her.",
+    'scene.mill.2':
+      "Forty minutes and she goes to him as a glider. The motor stays here, with me. The miller's winch will get you up.",
+    'scene.mill.3': 'Joost. What are you going to put it in?',
+    'scene.mill.4': 'Something.',
+    'scene.mill.opt0': "Let Joost take the motor out (the mill's winch, then no motor)",
+    'scene.mill.opt1': 'Fly her on as she was sold (the motor stays in)',
+    'scene.doors.title': 'Ferry Point',
+    'scene.doors.0': 'They took the hangar doors off this morning. For the scrap.',
+    'scene.doors.1':
+      "He's sitting on the floor in there, where she used to stand. He asked me to tell you something.",
+    'scene.doors.2':
+      "'The yard is short and the sea breeze is on the nose. Height first.' That's all. That's all he said.",
+    'scene.doors.note':
+      "The last hop: the sea breeze against you, and the breaker's yard is a short strip of cinders.",
+    'scene.doors.opt0': 'Fly the last hop',
+    'scene.coast.title': "The breaker's yard",
+    'scene.coast.end0.0':
+      'The breaker walks round her twice and asks where the engine is. You hand him the papers. One motor glider.',
+    'scene.coast.end0.1': 'He pays half and takes the wings anyway.',
+    'scene.coast.end0.2':
+      'On the train home Ros sends a photo: Joost at the mill bench with the motor clamped in front of him and his reading glasses on. No caption.',
+    'scene.coast.end1.0':
+      "The breaker walks round her twice and has the cowling off before you've unstrapped.",
+    'scene.coast.end1.1': "The club's debts are paid to the last cent.",
+    'scene.coast.end1.2':
+      "You walk to the station with her logbook under your arm. Nobody asked for it. Joost doesn't answer his phone that night, or the next.",
+    'scene.coast.opt0': 'Start again',
+    'who.Joost': 'Joost',
+    'who.Ros': 'Ros',
   },
   ja: {
     'lang.switch': 'English',
@@ -649,6 +721,74 @@ export const DICT = {
     'pl.ariaTrace': '時間に対する迎角 [度] とピッチ角速度 [度/秒]',
     'pl.ariaRoots': '複素平面の 4 つの固有値',
     'pl.label': 'ピッチの実験室',
+    'scene.hangar.title': '上の原っぱ、日の出前',
+    'scene.hangar.0': '電池は満タンだ。俺の電池は座席の後ろに積んである。売り物には入っていない。',
+    'scene.hangar.1': 'まず高度。モーターは、しくじった後のためにある。',
+    'scene.hangar.2':
+      '堰、果樹園、水車小屋、渡し場、それから海岸。向こうの担当は、金曜には場周の教習に使うと言っている。',
+    'scene.hangar.3': '車輪が草を離れる前に、彼は格納庫へ戻っていく。',
+    'scene.hangar.note':
+      '機首(W/S か − +)は迎角を決める。モーター(R/F)は電池のある間上る。滑走路に静かに降りる。要る滑空が今の滑空より急になったら、低い。',
+    'scene.hangar.opt0': '離陸する',
+    'scene.weir.title': '堰の滑走路',
+    'scene.weir.0':
+      '堰は越えた? よかった。果樹園のロスよ。ヨーストの妹。よくしゃべるって聞いてるでしょう。',
+    'scene.weir.1':
+      '今日は石切り場で発破があるの。穴の上の空気は井戸の釣瓶みたいに落ちるけど、近道よ。お昼には着く。',
+    'scene.weir.2':
+      'それともホブ尾根を回る。長くて退屈で、斜面に沿って上っていく。ヨーストなら尾根と言うわ。あの人は何でも尾根と言うの。',
+    'scene.weir.opt0': '石切り場を突っ切る(近道、下降気流)',
+    'scene.weir.opt1': 'ホブ尾根を回る(遠回り、高い上昇)',
+    'scene.orchard.title': '果樹園の滑走路',
+    'scene.orchard.0':
+      '座って。食べて。止まってからずっとパネルで電池を充電してるから、お腹も電池も空っぽでは帰さない。',
+    'scene.orchard.1':
+      'それとこれを聞いて、今朝届いたの。『ケストレルは当校の練習機に加わります。生徒は金曜から場周の教習を始めます。』',
+    'scene.orchard.2': '場周よ、ヨースト! 子どもたちがあの子でぐるぐる回るの!',
+    'scene.orchard.3': '……場周か。',
+    'scene.orchard.4': '左のブレーキが効きすぎると伝えてくれ。',
+    'scene.orchard.note': 'ロスの太陽光パネルが電池を足した。',
+    'scene.orchard.opt0': '一晩泊まる',
+    'scene.buyer.title': '二通目の手紙',
+    'scene.buyer.0':
+      '暗くなってからヨーストに届く。彼が読もうとしないので、ロスが電話で読んで聞かせる。',
+    'scene.buyer.1': '『……エンジンと計器は取り外して転売し、機体は処分します。』',
+    'scene.buyer.2': '処分。冷蔵庫みたいに。',
+    'scene.buyer.3': 'あいつはあの子に座ったんだ。座って、トリムのことまで俺に聞いた。',
+    'scene.buyer.4': 'クラブの借金はあの金から払う。もう署名した。飛ばしてくれ。',
+    'scene.buyer.note': '水車小屋の滑走路から先は、谷の風がずっと向かい風になる。',
+    'scene.buyer.opt0': '水車小屋の滑走路へ飛ぶ',
+    'scene.mill.title': '水車小屋の滑走路',
+    'scene.mill.0':
+      '着陸すると、ヨーストのバンが草の上にある。ベルトを外す前に、彼の工具箱はもう開いている。',
+    'scene.mill.1': '契約書にはモーターグライダー 1 機とある。中に何が入っているかは書いていない。',
+    'scene.mill.2':
+      '40 分で、あの子はグライダーとして向こうへ行く。モーターはここに、俺のところに残る。上がるのは水車小屋のウインチでいい。',
+    'scene.mill.3': 'ヨースト。それを何に載せるつもり?',
+    'scene.mill.4': '何かにさ。',
+    'scene.mill.opt0': 'ヨーストにモーターを外させる(水車小屋のウインチ、その後モーターなし)',
+    'scene.mill.opt1': '売ったとおりに飛ばす(モーターは残す)',
+    'scene.doors.title': '渡し場',
+    'scene.doors.0': '今朝、格納庫の扉を外していった。くず鉄にするって。',
+    'scene.doors.1': 'あの人、中の床に座ってる。あの子がいた場所に。あなたに伝えてくれって。',
+    'scene.doors.2':
+      '『解体屋の庭は短くて、海風は向かい風だ。まず高度。』それだけ。それしか言わなかった。',
+    'scene.doors.note': '最後の区間: 海風が向かい、解体屋の庭は短い石炭がらの滑走路。',
+    'scene.doors.opt0': '最後の区間を飛ぶ',
+    'scene.coast.title': '解体屋の庭',
+    'scene.coast.end0.0':
+      '解体屋はあの子の周りを 2 回歩き、エンジンはどこかと聞く。あなたは書類を渡す。モーターグライダー 1 機。',
+    'scene.coast.end0.1': '彼は半額だけ払い、それでも翼は持っていく。',
+    'scene.coast.end0.2':
+      '帰りの列車で、ロスから写真が届く。水車小屋の作業台で、モーターを万力に挟み、老眼鏡をかけたヨースト。言葉は無い。',
+    'scene.coast.end1.0':
+      '解体屋はあの子の周りを 2 回歩き、あなたがベルトを外す前にカウリングを外している。',
+    'scene.coast.end1.1': 'クラブの借金は 1 セントまで払い終わる。',
+    'scene.coast.end1.2':
+      'あなたは航空日誌を脇に抱えて駅まで歩く。誰も欲しがらなかった。その夜も次の夜も、ヨーストは電話に出ない。',
+    'scene.coast.opt0': 'もう一度始める',
+    'who.Joost': 'ヨースト',
+    'who.Ros': 'ロス',
   },
 };
 
