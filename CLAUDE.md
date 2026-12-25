@@ -39,3 +39,7 @@ C11 + libm の縦運動シミュレーター。物理の正典は `src/flight.c`
 Codex built-in image_gen の独自の滑空機・飛行場原画を許可する。
 ブラウザーの機体スプライトと背景に実描画する。既存作品の意匠・第三者の画像・
 外部音声・外部フォントは持ち込まない。原画を含め配布10,000,000 B以下を守る。
+
+## Branches
+
+- Work branch → pull request into `dev` (development and checks) → production only through a pull request from `dev` into `main` (merge commit). `main` is protected: pull request required, no force push, no deletion. Do not push to `main` directly.
