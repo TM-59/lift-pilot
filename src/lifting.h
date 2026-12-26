@@ -15,6 +15,9 @@ typedef struct {
     double cl, cdi, e;
 } WingCoeffs;
 
+/* Chord at theta (spanwise position y = -cos(theta) / 2) of a wing of span 1 and area 1 / A. */
+double lifting_chord(WingSpec spec, double theta);
+
 /* Solves the lifting-line equation by collocation at theta_i = i pi / (2 terms) and writes the
  * odd coefficients A_1, A_3, ... into a (spec.terms values). Returns 0, or -1 for fewer than 2
  * terms, a non-positive aspect ratio, a taper outside [0, 1] that is not negative, or a

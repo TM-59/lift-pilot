@@ -13,8 +13,7 @@ static int valid(WingSpec s)
     return s.terms >= 2 && s.aspect > 0.0 && (s.taper < 0.0 || (s.taper >= 0.0 && s.taper <= 1.0));
 }
 
-/* Chord at theta (y = -cos(theta) / 2) for a wing of area 1 / aspect. */
-static double chord(WingSpec s, double theta)
+double lifting_chord(WingSpec s, double theta)
 {
     if (s.taper < 0.0) {
         return 4.0 / (PI * s.aspect) * sin(theta);
@@ -78,7 +77,7 @@ int lifting_solve(WingSpec spec, double *a)
     }
     for (int i = 0; i < n; i++) {
         double theta = (i + 1) * PI / (2.0 * n);
-        double mu = 4.0 / (a0 * chord(spec, theta));
+        double mu = 4.0 / (a0 * lifting_chord(spec, theta));
         for (int k = 0; k < n; k++) {
             int order = 2 * k + 1;
             m[i * n + k] = sin(order * theta) * (mu + order / sin(theta));

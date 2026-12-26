@@ -9,6 +9,7 @@
 #include "airfoil.h"
 #include "flight.h"
 #include "gif.h"
+#include "lifting.h"
 #include "pitch.h"
 #include "render.h"
 #include "svg.h"
@@ -369,6 +370,90 @@ static int tunnel(void)
     }
 }
 
+#define WING_COLS 61
+#define WING_TERMS 20
+
+/* One frame of the wing view: the planform from above (span across, chord down, scaled to the
+ * root chord of a rectangular wing of the same area) and its lift, induced drag and e. */
+static void wing_frame(WingSpec spec, const char *name, const char *eol)
+{
+    double a[WING_TERMS];
+    if (lifting_solve(spec, a) != 0) {
+        return;
+    }
+    WingCoeffs c = lifting_coeffs(spec, a);
+    double rows = 24.0 / spec.aspect; /* rows for the chord 1 / A of the rectangular wing x 24 */
+    for (int r = 0; r < 12; r++) {
+        char line[WING_COLS + 1];
+        for (int k = 0; k < WING_COLS; k++) {
+            double y = (double)k / (WING_COLS - 1) - 0.5;
+            double ch = lifting_chord(spec, acos(-2.0 * y));
+            line[k] = (double)r < ch * spec.aspect * rows ? '#' : ' ';
+        }
+        line[WING_COLS] = '\0';
+        printf(" %s%s", line, eol);
+    }
+    printf("%s wing, aspect ratio %.0f, alpha %.1f deg%s", name, spec.aspect, spec.alpha * 57.2958,
+           eol);
+    printf("C_L %.4f   C_Di %.5f   C_L^2/(pi A) %.5f   e %.4f%s", c.cl, c.cdi,
+           c.cl * c.cl / (3.14159265358979 * spec.aspect), c.e, eol);
+}
+
+/* Prandtl's lifting line (handbook S31): change the aspect ratio and the planform and read the
+ * induced drag. Without a terminal it prints the elliptic and the rectangular wing at A = 6. */
+static int wing_view(void)
+{
+    static const double tapers[] = {-1.0, 1.0, 0.5, 0.35};
+    static const char *const names[] = {"elliptic", "rectangular", "0.5-tapered", "0.35-tapered"};
+    if (!isatty(STDIN_FILENO)) {
+        wing_frame((WingSpec){WING_TERMS, 6.0, -1.0, deg(4.0)}, names[0], "\n");
+        wing_frame((WingSpec){WING_TERMS, 6.0, 1.0, deg(4.0)}, names[1], "\n");
+        return 0;
+    }
+    tcgetattr(STDIN_FILENO, &saved);
+    struct termios raw = saved;
+    raw.c_lflag &= ~((tcflag_t)ICANON | (tcflag_t)ECHO);
+    raw.c_cc[VMIN] = 0;
+    raw.c_cc[VTIME] = 0;
+    tcsetattr(STDIN_FILENO, TCSANOW, &raw);
+    if (atexit(restore) != 0) {
+        restore();
+        return 1;
+    }
+    (void)fputs("\033[2J\033[?25l", stdout);
+    int aspect = 6, shape = 0, tenths = 40;
+    struct timespec tick = {0, 50 * 1000000L};
+    for (;;) {
+        char c;
+        while (read(STDIN_FILENO, &c, 1) == 1) {
+            if (c == 'q') {
+                return 0;
+            }
+            if (c == 'w' && aspect < 20) {
+                aspect++;
+            }
+            if (c == 's' && aspect > 3) {
+                aspect--;
+            }
+            if (c == 't') {
+                shape = (shape + 1) % 4;
+            }
+            if (c == 'a' && tenths < 100) {
+                tenths += 5;
+            }
+            if (c == 'z' && tenths > -50) {
+                tenths -= 5;
+            }
+        }
+        (void)fputs("\033[H", stdout);
+        wing_frame((WingSpec){WING_TERMS, aspect, tapers[shape], deg(tenths / 10.0)}, names[shape],
+                   "\033[K\n");
+        puts("w/s aspect ratio  t planform  a/z angle  q quit   (inviscid: no stall)\033[K");
+        (void)fflush(stdout);
+        nanosleep(&tick, NULL);
+    }
+}
+
 int main(int argc, char **argv)
 {
     if (argc > 1 && strcmp(argv[1], "--headless") == 0) {
@@ -379,6 +464,9 @@ int main(int argc, char **argv)
     }
     if (argc > 1 && strcmp(argv[1], "--pitch") == 0) {
         return pitch_chart(argc > 2 ? argv[2] : "pitch.svg");
+    }
+    if (argc > 1 && strcmp(argv[1], "--wing") == 0) {
+        return wing_view();
     }
     if (argc > 1 && strcmp(argv[1], "--tunnel") == 0) {
         return tunnel();
