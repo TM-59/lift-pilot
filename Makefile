@@ -98,8 +98,8 @@ plots: lift-pilot
 	head -c6 docs/demo.gif | grep -q GIF89a
 
 # Regenerates the plotted figures and the measured-values table of docs/theory (one command).
-theory_figs: $(FERRY) src/pitch.c src/svg.c tests/theory_figs.c src/flight.h src/ferry.h src/svg.h src/pitch.h tests/pitch_measure.h
-	$(CC) $(CFLAGS) -o $@ $(FERRY) src/pitch.c src/svg.c tests/theory_figs.c $(LDLIBS)
+theory_figs: $(FERRY) src/pitch.c src/svg.c src/airfoil.c tests/theory_figs.c src/airfoil.h src/flight.h src/ferry.h src/svg.h src/pitch.h tests/pitch_measure.h
+	$(CC) $(CFLAGS) -o $@ $(FERRY) src/pitch.c src/svg.c src/airfoil.c tests/theory_figs.c $(LDLIBS)
 
 theory-figs: theory_figs
 	mkdir -p docs/theory/figures

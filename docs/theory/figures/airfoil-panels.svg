@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" width="720" height="400" font-family="sans-serif" font-size="12">
+<rect width="720" height="400" fill="#ffffff"/>
+<text x="70" y="26" font-size="16" font-weight="bold" fill="#222">Camber 0.04: what the panel count changes</text>
+<line x1="70.0" y1="44" x2="70.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="344.0" x2="700" y2="344.0" stroke="#e3e3e3"/>
+<text x="70.0" y="362" text-anchor="middle" fill="#444">2</text>
+<text x="62" y="348.0" text-anchor="end" fill="#444">0.738</text>
+<line x1="196.0" y1="44" x2="196.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="284.0" x2="700" y2="284.0" stroke="#e3e3e3"/>
+<text x="196.0" y="362" text-anchor="middle" fill="#444">14.4</text>
+<text x="62" y="288.0" text-anchor="end" fill="#444">0.793</text>
+<line x1="322.0" y1="44" x2="322.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="224.0" x2="700" y2="224.0" stroke="#e3e3e3"/>
+<text x="322.0" y="362" text-anchor="middle" fill="#444">26.8</text>
+<text x="62" y="228.0" text-anchor="end" fill="#444">0.848</text>
+<line x1="448.0" y1="44" x2="448.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="164.0" x2="700" y2="164.0" stroke="#e3e3e3"/>
+<text x="448.0" y="362" text-anchor="middle" fill="#444">39.2</text>
+<text x="62" y="168.0" text-anchor="end" fill="#444">0.903</text>
+<line x1="574.0" y1="44" x2="574.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="104.0" x2="700" y2="104.0" stroke="#e3e3e3"/>
+<text x="574.0" y="362" text-anchor="middle" fill="#444">51.6</text>
+<text x="62" y="108.0" text-anchor="end" fill="#444">0.958</text>
+<line x1="700.0" y1="44" x2="700.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="44.0" x2="700" y2="44.0" stroke="#e3e3e3"/>
+<text x="700.0" y="362" text-anchor="middle" fill="#444">64</text>
+<text x="62" y="48.0" text-anchor="end" fill="#444">1.01</text>
+<rect x="70" y="44" width="630" height="300" fill="none" stroke="#888"/>
+<text x="385" y="388" text-anchor="middle" fill="#222">panels along the chord</text>
+<text transform="translate(16 194) rotate(-90)" text-anchor="middle" fill="#222">panel value / theory</text>
+<polyline fill="none" stroke="#1f77b4" stroke-width="2" points="70.0,57.6 90.3,57.6 110.6,57.6 131.0,57.6 151.3,57.6 171.6,57.6 191.9,57.6 212.3,57.6 232.6,57.6 252.9,57.6 273.2,57.6 293.5,57.6 313.9,57.6 334.2,57.6 354.5,57.6 374.8,57.6 395.2,57.6 415.5,57.6 435.8,57.6 456.1,57.6 476.5,57.6 496.8,57.6 517.1,57.6 537.4,57.6 557.7,57.6 578.1,57.6 598.4,57.6 618.7,57.6 639.0,57.6 659.4,57.6 679.7,57.6 700.0,57.6 "/>
+<rect x="78" y="52" width="12" height="12" fill="#1f77b4"/><text x="96" y="63" fill="#222">C_L / thin-airfoil value</text>
+<polyline fill="none" stroke="#d62728" stroke-width="2" points="70.0,330.4 90.3,125.8 110.6,87.9 131.0,74.7 151.3,68.5 171.6,65.2 191.9,63.2 212.3,61.9 232.6,61.0 252.9,60.4 273.2,59.9 293.5,59.5 313.9,59.3 334.2,59.0 354.5,58.8 374.8,58.7 395.2,58.6 415.5,58.5 435.8,58.4 456.1,58.3 476.5,58.3 496.8,58.2 517.1,58.2 537.4,58.1 557.7,58.1 578.1,58.0 598.4,58.0 618.7,58.0 639.0,58.0 659.4,57.9 679.7,57.9 700.0,57.9 "/>
+<rect x="228" y="52" width="12" height="12" fill="#d62728"/><text x="246" y="63" fill="#222">C_m,c/4 / thin-airfoil value</text>
+</svg>

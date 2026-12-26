@@ -13,6 +13,7 @@ Why the program is correct, from the repository alone: every law, numerical rule
 3. [The numerical scheme, the ground and the screen](03-numerics-and-ground.md) — the Runge–Kutta step, its accuracy, the touchdown rule, the path to the cockpit
 4. [The Last Ferry: the rules of the game layer](04-last-ferry.md) — moving air, the battery, the two glide gauges, outlandings, scenes
 5. [Pitch dynamics: the rigid body](05-pitch.md) — pitching moment and static margin, the rigid-body equations, the short period and the phugoid from the eigenvalues, the elevator step, divergence behind the neutral point, the RK4 step limit, the pitch laboratory
+6. [Thin-airfoil theory: the lift slope 2π](06-thin-airfoil.md) — a wing section of lumped vortices in a wind tunnel, the lift slope 2π, the zero-lift angle of camber, the quarter-chord moment
 
 ## How the pieces depend on each other
 
@@ -57,6 +58,7 @@ flowchart TD
     S22 --> S28
     S21 --> S29["S29 pitch laboratory"]
     S13 --> S29
+    S30["S30 thin-airfoil lift slope 2π"] --> S02
 ```
 
 ## Coverage: statement → page → figure → code → test
@@ -92,6 +94,7 @@ flowchart TD
 | S27 | Divergence behind the neutral point | [5](05-pitch.md) | `figures/divergence.svg` | `src/pitch.c#pitch_eigen` | `tests/test_pitch.c#test_negative_static_margin_diverges` |
 | S28 | RK4 stability limit on the short period | [5](05-pitch.md) | `figures/pitch-rk4.svg` | `src/pitch.c#pitch_step` | `tests/test_pitch.c#test_rk4_stability_limit` |
 | S29 | From the pitch model to the pitch laboratory | [5](05-pitch.md) | mermaid | `src/pitch_lab.c#pl_reset`, `src/pitch_lab.c#pl_elevator`, `src/pitch_lab.c#pl_kick`, `src/pitch_lab.c#pl_step`, `src/pitch_lab.c#pl_value` | `scripts/smoke.cjs#_pl_value` |
+| S30 | Thin-airfoil lift slope $C_L = 2\pi(\alpha - \alpha_{L0})$ | [6](06-thin-airfoil.md) | `figures/airfoil-lift.svg`, `figures/airfoil-panels.svg` | `src/airfoil.c#airfoil_solve`, `src/airfoil.c#airfoil_lift_coeff`, `src/airfoil.c#airfoil_moment_coeff` | `tests/test_airfoil.c#test_lift_slope_is_two_pi`, `tests/test_airfoil.c#test_zero_lift_angle_follows_camber`, `tests/test_airfoil.c#test_flat_plate_lifts_at_quarter_chord`, `tests/theory_figs.c#airfoil-slope` |
 
 Tests named `tests/theory_figs.c#…` are measurements recorded in [figures/values.md](figures/values.md) by `make theory-figs`, not assertions of `make test`. S09, S11 and S16 are covered only that way; turning them into assertions is a follow-up. Writing S17 down exposed a defect in the start value of the glide-made readout (issue #15), since fixed; the story numbers were retuned with it (see `docs/validation.md`).
 
@@ -104,4 +107,4 @@ Tests named `tests/theory_figs.c#…` are measurements recorded in [figures/valu
 
 ## Reading the source against this table
 
-Functions reviewed for this handbook: every declaration in `src/flight.h`, `src/observer.h`, `src/ferry.h`, `src/pitch.h`, `src/pitch_lab.h`, `src/render.h`, `src/svg.h` and `src/gif.h`, plus the static helpers `derivative`, `advance` and `dynamic_pressure` in `src/flight.c` and `energy_height`, `glide_step`, `launch`, `start_hop`, `outland`, `clear_hop` in `src/ferry.c`, and `pitch_derivative`, `pitch_advance` in `src/pitch.c`. `src/main.c` (terminal program and plots) and `src/ferry_web.c` (WebAssembly wrapper) call these functions and state no law of their own.
+Functions reviewed for this handbook: every declaration in `src/flight.h`, `src/observer.h`, `src/ferry.h`, `src/pitch.h`, `src/pitch_lab.h`, `src/airfoil.h`, `src/render.h`, `src/svg.h` and `src/gif.h`, plus the static helpers `derivative`, `advance` and `dynamic_pressure` in `src/flight.c` and `energy_height`, `glide_step`, `launch`, `start_hop`, `outland`, `clear_hop` in `src/ferry.c`, and `pitch_derivative`, `pitch_advance` in `src/pitch.c`, and `camber_slope`, `solve_dense` in `src/airfoil.c`. `src/main.c` (terminal program and plots) and `src/ferry_web.c` (WebAssembly wrapper) call these functions and state no law of their own.
