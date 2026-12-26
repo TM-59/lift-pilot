@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" width="720" height="400" font-family="sans-serif" font-size="12">
+<rect width="720" height="400" fill="#ffffff"/>
+<text x="70" y="26" font-size="16" font-weight="bold" fill="#222">Span efficiency e from the lifting line</text>
+<line x1="70.0" y1="44" x2="70.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="344.0" x2="700" y2="344.0" stroke="#e3e3e3"/>
+<text x="70.0" y="362" text-anchor="middle" fill="#444">3</text>
+<text x="62" y="348.0" text-anchor="end" fill="#444">0.854</text>
+<line x1="196.0" y1="44" x2="196.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="284.0" x2="700" y2="284.0" stroke="#e3e3e3"/>
+<text x="196.0" y="362" text-anchor="middle" fill="#444">6.4</text>
+<text x="62" y="288.0" text-anchor="end" fill="#444">0.884</text>
+<line x1="322.0" y1="44" x2="322.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="224.0" x2="700" y2="224.0" stroke="#e3e3e3"/>
+<text x="322.0" y="362" text-anchor="middle" fill="#444">9.8</text>
+<text x="62" y="228.0" text-anchor="end" fill="#444">0.915</text>
+<line x1="448.0" y1="44" x2="448.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="164.0" x2="700" y2="164.0" stroke="#e3e3e3"/>
+<text x="448.0" y="362" text-anchor="middle" fill="#444">13.2</text>
+<text x="62" y="168.0" text-anchor="end" fill="#444">0.946</text>
+<line x1="574.0" y1="44" x2="574.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="104.0" x2="700" y2="104.0" stroke="#e3e3e3"/>
+<text x="574.0" y="362" text-anchor="middle" fill="#444">16.6</text>
+<text x="62" y="108.0" text-anchor="end" fill="#444">0.976</text>
+<line x1="700.0" y1="44" x2="700.0" y2="344" stroke="#e3e3e3"/>
+<line x1="70" y1="44.0" x2="700" y2="44.0" stroke="#e3e3e3"/>
+<text x="700.0" y="362" text-anchor="middle" fill="#444">20</text>
+<text x="62" y="48.0" text-anchor="end" fill="#444">1.01</text>
+<rect x="70" y="44" width="630" height="300" fill="none" stroke="#888"/>
+<text x="385" y="388" text-anchor="middle" fill="#222">aspect ratio A</text>
+<text transform="translate(16 194) rotate(-90)" text-anchor="middle" fill="#222">e</text>
+<polyline fill="none" stroke="#1f77b4" stroke-width="2" points="70.0,57.6 107.1,57.6 144.1,57.6 181.2,57.6 218.2,57.6 255.3,57.6 292.4,57.6 329.4,57.6 366.5,57.6 403.5,57.6 440.6,57.6 477.6,57.6 514.7,57.6 551.8,57.6 588.8,57.6 625.9,57.6 662.9,57.6 700.0,57.6 "/>
+<rect x="78" y="52" width="12" height="12" fill="#1f77b4"/><text x="96" y="63" fill="#222">elliptic</text>
+<polyline fill="none" stroke="#d62728" stroke-width="2" points="70.0,93.9 107.1,111.9 144.1,130.0 181.2,147.9 218.2,165.1 255.3,181.7 292.4,197.5 329.4,212.6 366.5,227.0 403.5,240.7 440.6,253.8 477.6,266.2 514.7,278.1 551.8,289.5 588.8,300.3 625.9,310.8 662.9,320.8 700.0,330.4 "/>
+<rect x="228" y="52" width="12" height="12" fill="#d62728"/><text x="246" y="63" fill="#222">rectangular</text>
+<polyline fill="none" stroke="#2ca02c" stroke-width="2" points="70.0,65.6 107.1,70.2 144.1,75.1 181.2,80.3 218.2,85.5 255.3,90.8 292.4,96.0 329.4,101.2 366.5,106.3 403.5,111.3 440.6,116.2 477.6,121.0 514.7,125.6 551.8,130.2 588.8,134.6 625.9,139.0 662.9,143.2 700.0,147.4 "/>
+<rect x="378" y="52" width="12" height="12" fill="#2ca02c"/><text x="396" y="63" fill="#222">taper 0.5</text>
+<polyline fill="none" stroke="#9467bd" stroke-width="2" points="70.0,63.7 107.1,67.1 144.1,70.8 181.2,74.6 218.2,78.5 255.3,82.3 292.4,86.2 329.4,89.9 366.5,93.6 403.5,97.2 440.6,100.7 477.6,104.1 514.7,107.4 551.8,110.6 588.8,113.8 625.9,116.8 662.9,119.8 700.0,122.7 "/>
+<rect x="528" y="52" width="12" height="12" fill="#9467bd"/><text x="546" y="63" fill="#222">taper 0.35</text>
+</svg>

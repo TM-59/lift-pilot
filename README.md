@@ -4,7 +4,7 @@ Fly a motor glider in a small flight laboratory. A C11 flight-dynamics simulator
 an illustrated browser cockpit and the original terminal view. Both use the same
 point-mass longitudinal equations, RK4 integration and parabolic drag polar with stall.
 
-**Theory handbook:** [docs/theory](docs/theory/README.md) states every law, numerical rule and game rule the code relies on (30 statements), each with a figure, the function that implements it and the test or measurement that checks it. `make theory-figs` regenerates the figures from the flight model; `make theory-check` verifies the coverage table.
+**Theory handbook:** [docs/theory](docs/theory/README.md) states every law, numerical rule and game rule the code relies on (31 statements), each with a figure, the function that implements it and the test or measurement that checks it. `make theory-figs` regenerates the figures from the flight model; `make theory-check` verifies the coverage table.
 
 ![Browser flight laboratory, captured from the running WASM build](docs/images/observatory.jpg)
 
@@ -121,6 +121,7 @@ make && ./lift-pilot            # interactive
 ./lift-pilot --gif docs/demo.gif  # scripted landing as an animated GIF
 ./lift-pilot --pitch docs/pitch.svg  # rigid-body elevator step, two centre-of-gravity positions
 ./lift-pilot --tunnel           # wind tunnel: w/s tilt a thin wing section, c camber; C_L against 2π(α − α_L0)
+./lift-pilot --wing             # lifting line: w/s aspect ratio, t planform; induced drag and span efficiency e
 make test && make plots         # unit tests and docs/*.svg
 ```
 

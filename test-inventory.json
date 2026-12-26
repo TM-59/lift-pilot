@@ -9,7 +9,13 @@
     },
     "trace": {
       "framework": "CTest",
-      "requirements": ["REQ-airfoil", "REQ-ferry", "REQ-glide-physics", "REQ-pitch-model"],
+      "requirements": [
+        "REQ-airfoil",
+        "REQ-ferry",
+        "REQ-glide-physics",
+        "REQ-lifting-line",
+        "REQ-pitch-model"
+      ],
       "description": "Only the unit testcases named with a [REQ-...] marker."
     },
     "perf": {
