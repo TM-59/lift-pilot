@@ -1,70 +1,70 @@
-# 導入とチュートリアル(親 #33 の B)
+# Onboarding and tutorial (part B of parent #33)
 
-教えるのは描画と案内の層だけ(`web/app.mjs` の `guide()`・`practiceStep()`・`showFirst()`)。C の値・入力の経路・物理・物語の数値・bench は変えない。
-導入で「見た」ことはページの記憶だけで、保存しない(localStorage・cookie・サーバー無し)。文は `web/i18n.mjs` の `coach.*`・`demo.*`・`first.*`(en / ja)。
+Only the drawing and guidance layer teaches (`guide()`, `practiceStep()` and `showFirst()` in `web/app.mjs`). The C values, the input path, the physics, the story's numbers and the bench do not change.
+What the player has "seen" during onboarding is kept only in page memory and is not saved (no localStorage, cookie or server). The text is `coach.*`, `demo.*` and `first.*` in `web/i18n.mjs` (en / ja).
 
-## B1(#69): 最初の手動の進入で操作を 1 つずつ使う
+## B1 (#69): use one control at a time on the first manual approach
 
-| 段 | 求める操作(枠が脈打つ所) | C で次へ進む条件 | 案内に出す実測 |
+| Step | Requested control (the pulsing frame) | Condition in C to move on | Measurement shown in the guide |
 |---|---|---|---|
-| 1/4 | 機首上げ: + ボタン / W | `command` が段の始まりより大きい | α(C の迎角)→ 指令 |
-| 2/4 | 機首下げ: − ボタン / S | `command` が前の段より小さい | α → 指令 |
-| 3/4 | モーター 100%: ボタン / R / 帯 | `throttle > 0` | — |
-| 4/4 | モーター 0%: ボタン / F / 帯 | `throttle = 0` | — |
-| 終わり | — | 4 段が済んだ後の 4 秒(飛行の時間) | 「あとは滑走路へ静かに着陸」 |
+| 1/4 | Nose up: + button / W | `command` is larger than at the start of the step | α (the angle of attack in C) → command |
+| 2/4 | Nose down: − button / S | `command` is smaller than in the previous step | α → command |
+| 3/4 | Motor 100%: button / R / slider | `throttle > 0` | — |
+| 4/4 | Motor 0%: button / F / slider | `throttle = 0` | — |
+| End | — | 4 s (flight time) after the 4 steps are done | "Now land gently on the runway" |
 
-- このページで最初に手動の進入を「Start flying」した時だけ始まる。飛行は止めない(迎角が指令を一次遅れで追う様子が、α → 指令の数字と力の欄で見える。`make smoke` の実測で押した直後の差 0.8° 前後 → 3 秒後 0.00°)。
-- 失速・着地・一時停止の案内は導入より先に出る。入力は今の操作と同じ経路で C へ渡し、位置へ足す操縦は作らない。
-- 縦持ちで案内の帯が画面の外なら、始めた時に飛行の画面へ寄せる。
+- It starts only the first time "Start flying" is pressed for a manual approach on this page. The flight does not pause (the angle of attack follows the command with a first-order lag, visible in the α → command numbers and the force panel; `make smoke` measured a gap of about 0.8° right after a press → 0.00° after 3 s).
+- Stall, landing and pause guidance take priority over onboarding. Input goes to C by the same path as normal controls; no steering is added to the position.
+- In portrait, if the guide bar is off screen, the view scrolls to the flight view when the flight starts.
 
-## B2(#70): 固定迎角の着陸の実演
+## B2 (#70): fixed-angle-of-attack landing demonstration
 
-| 時 | 画面 |
+| When | Screen |
 |---|---|
-| 実演の間 | 操作の欄に「LOCKED · demonstration / 操作ロック · 実演中」の札、機首・モーターは無効。案内「実演は自動で飛ぶ: 迎角 4°・モーター停止」 |
-| 着地の後 | 状態「Demonstration landed · on runway / 実演の着陸」(人の着陸の字「Gentle landing」と分ける)。案内「今のは実演で、あなたの着陸ではない。Fly again で自分で飛ぶ」 |
+| During the demonstration | The control panel shows a "LOCKED · demonstration" label (translated in Japanese); nose and motor are disabled. Guide: "The demonstration flies itself: angle of attack 4°, motor off" |
+| After touchdown | Status "Demonstration landed · on runway" (kept apart from the player's "Gentle landing"). Guide: "That was the demonstration, not your landing. Fly again to fly it yourself" |
 
-C の経路(`src/flight.c` の固定 4°・モーター停止)と滑走路の置き方は変えない。
+The C path (fixed 4° and motor off in `src/flight.c`) and the runway placement do not change.
 
-## B3(#71): 物語の区間の初出と選択
+## B3 (#71): first appearances and choices on story hops
 
-区間が始まる時(場面の選択の後)、このページで初めて出る条件だけをカード「この区間で初めて / NEW ON THIS HOP」に 1 行ずつ出し、その計器を点線で囲む。
+When a hop starts (after the scene's choice), only the conditions that appear for the first time on this page are listed one per line on the card "NEW ON THIS HOP", and the matching instrument gets a dotted frame.
 
-| 条件 | C で分かること | 行に入れる値 | 囲む計器 |
+| Condition | What C tells | Value in the line | Framed instrument |
 |---|---|---|---|
-| 進入の計器(最初の区間) | — | — | 必要な滑空比 / 今の滑空比 |
-| 電池 | `motor` かつ `charge > 0` | 残りの秒 | 電池 |
-| 向かい風 | `wind < 0` | m/s | 風の札 |
-| 下降気流 | `airLift < 0` | m/s | 区間の説明 |
-| モーターなし | `motor = 0` | — | 電池 |
-| 滑走路の長さ | `length ≠ 600` | m | 区間の説明 |
-| 選択(最初の本当の選択の場面) | 選択肢が 2 つ以上 | — | 場面の文の末尾に一言 |
+| Approach instruments (first hop) | — | — | Required glide ratio / current glide ratio |
+| Battery | `motor` and `charge > 0` | seconds left | Battery |
+| Headwind | `wind < 0` | m/s | Wind label |
+| Sink | `airLift < 0` | m/s | Hop description |
+| No motor | `motor = 0` | — | Battery |
+| Runway length | `length ≠ 600` | m | Hop description |
+| Choice (the first scene with a real choice) | 2 or more options | — | A short note at the end of the scene text |
 
-- 飛行は止めない(縦持ちで「1 回の操作で飛び立つ」既存の決まり、`make smoke` の ferryPhone を保つ)。カードは「わかった / Got it」か区間の終わりで消える。選択は勝手に決めない。
-- 確かめ方: `make smoke` の `flyFerry` が 2 通りの飛行で、firstLog が approach・battery で始まり、重なりが無く、choice を含むことを確かめる。
+- The flight does not pause (keeps the existing rule that one action takes off in portrait, `ferryPhone` in `make smoke`). The card disappears on "Got it" or at the end of the hop. Choices are never made for the player.
+- Verify: `flyFerry` in `make smoke` checks, over 2 different flights, that firstLog starts with approach and battery, has no duplicates and contains choice.
 
-## B4(#72): 剛体 pitch laboratory の読み方
+## B4 (#72): how to read the rigid-body pitch laboratory
 
-操作の欄の上の「この実験室の読み方 / HOW TO READ THIS LABORATORY」。
+"HOW TO READ THIS LABORATORY" above the control panel.
 
-| 項目 | 済む時 | 枠で示す所 |
+| Item | Done when | Framed element |
 |---|---|---|
-| モデルの違い(常に表示) | — | 「2 つ目のモデル: 姿勢角とピッチ角速度を持つ剛体。上の飛行は質点で、2 つは混ぜない」 |
-| 重心(静安定余裕)を動かす | 帯を動かした | 静安定余裕の帯 |
-| 昇降舵のステップ | 「Step the elevator」を押した | そのボタン |
-| 真ん中の図を最後まで読む(t [s] に対する α [°] と q [°/s]) | 実験が 12 秒の終わりまで進んだ | 真ん中の図 |
-| 機首を蹴り固有値と比べる | 「Kick the nose」を押した | そのボタン |
+| Difference between the models (always shown) | — | "The second model: a rigid body with pitch attitude and pitch rate. The flight above is a point mass, and the two are never mixed" |
+| Move the centre of gravity (static margin) | the slider was moved | the static margin slider |
+| Elevator step | "Step the elevator" was pressed | that button |
+| Read the middle chart to the end (α [°] and q [°/s] against t [s]) | the experiment ran to the end of its 12 s | the middle chart |
+| Kick the nose and compare with the eigenvalues | "Kick the nose" was pressed | that button |
 
-- 順不同で ✓ になり、まだの最初の 1 つだけを枠で示す。点数・成果は付けない。C の計算と本編の出力は変えない。
+- Items get ✓ in any order, and only the first unfinished one is framed. No score or achievement. The C computation and the main outputs do not change.
 
-## B5(#73): 遊び方の頁・飛ばす・もう一度・既読
+## B5 (#73): how-to page, skip, again, already seen
 
-| 操作 | 結果 |
+| Action | Result |
 |---|---|
-| 上の帯の「?」 | 遊び方の頁(dialog、6 行: 機首・モーター・着陸・最後のフェリーの計器・実験・pitch laboratory)を開く |
-| 練習の間の「練習を飛ばす」 | 練習を終える(practice 5)。案内は通常に戻る |
-| 頁の「操作の練習をもう一度」 | 手動の進入を飛んでいれば今から、そうでなければ次の手動の開始から 1 段目を始める |
-| 練習を済ませた・飛ばした後に進入をやり直す | 同じページでは練習を繰り返さない |
+| "?" in the top bar | Opens the how-to page (a dialog, 6 lines: nose, motor, landing, the Last Ferry instruments, experiments, pitch laboratory) |
+| "Skip practice" during practice | Ends practice (practice 5). The guide goes back to normal |
+| "Practise the controls again" on the page | Starts step 1 now if a manual approach is flying, otherwise at the next manual start |
+| Restarting the approach after finishing or skipping practice | Practice is not repeated on the same page |
 
-- 既読はページの記憶だけ(localStorage・sessionStorage・サーバーは使わない)。再読み込みで練習はまた始まる。練習は実験室の手動の進入だけで、物語の進み方や C の配列には混ざらない。
-- 確かめ方: `make smoke` の `practiceCheck` が、繰り返さないこと・頁が開くこと・もう一度・飛ばす・保存が空のことを PC(en)・縦(ja)で確かめる。
+- "Already seen" lives only in page memory (no localStorage, sessionStorage or server). Reloading starts practice again. Practice is only for the laboratory's manual approach and never mixes into the story's progress or the C arrays.
+- Verify: `practiceCheck` in `make smoke` checks no repetition, the page opening, again, skip and empty storage on PC (en) and portrait (ja).

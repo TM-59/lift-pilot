@@ -1,48 +1,48 @@
-# 成果の瞬間と進行中の見せ方(親 #33 の A)
+# Moments of achievement and showing progress (part A of parent #33)
 
-演出は描画の層(`web/app.mjs` の `cheer()`・`web/style.css` の `#cheer`)だけで、C の値・着地判定・滑走路・物語の数値・bench は読むだけ。
-文は `web/i18n.mjs` の `cheer.*`(en / ja)。
+The effects live only in the drawing layer (`cheer()` in `web/app.mjs`, `#cheer` in `web/style.css`); the C values, landing checks, runway, story numbers and bench are only read.
+The text is `cheer.*` in `web/i18n.mjs` (en / ja).
 
-## A1(#66): 物語の着地と区間の到着
+## A1 (#66): story landings and hop arrivals
 
-C の値を 1 歩ごとに前後で比べて種類を決める(`landingKind`)。祝うかどうかは C の帯に従う:
-`src/ferry.c` の `clear_hop` は重い場面(buyer・mill・doors)と結末(coast)へ着く時に「strip made」の帯を上げないので、そこでは祝わない。
+The kind is decided by comparing the C values before and after each step (`landingKind`). Whether to celebrate follows the C banner:
+`clear_hop` in `src/ferry.c` does not raise the "strip made" banner when arriving at a heavy scene (buyer, mill, doors) or the ending (coast), so nothing is celebrated there.
 
-| 瞬間 | C で分かること | 画面を埋める物 | 秒 |
+| Moment | What C tells | What fills the screen | Seconds |
 |---|---|---|---|
-| 着陸成功(made) | 区間が進み、`banner = 1`(FB_CLEAR) | 飛行の画面全体: 金の放射光・紙片 36 枚(位置は番号から決め、乱数は使わない)・刻印のように縮む巨大な「STRIP MADE / 着陸成功」・揺れ 0.36 秒・「区間 n / 5 クリア」 | 1.8 |
-| 場外着陸(out) | `outlandings` が増え、区間は同じ | 画面全体の茶の暗幕・巨大な「OUTLANDED / 場外着陸」・「この区間で n / 3 回目」・揺れ。紙片なし(祝わない) | 1.4 |
-| トレーラーで先へ(trailer、失敗) | `trailered` が増える(同じ区間で場外 3 回) | 画面全体の灰の暗幕・巨大な「ON BY TRAILER / トレーラーで先へ」・揺れ。紙片なし | 1.6 |
-| 重い場面・結末へ着く着地(landed) | 区間が進み、`banner = 0` | 下端の薄い影と小さな「Down / 着地」だけ。光・紙片・揺れなし(重い場面を祝わない) | 1.2 |
-| 失速(進行中) | `stall = 1` の間 | 画面の縁を囲む赤い帯(太さが 4〜14 px で脈打つ)。左下の「STALL」の札はそのまま | 続く間 |
+| Landing made (made) | the hop advances and `banner = 1` (FB_CLEAR) | the whole flight view: golden rays, 36 paper pieces (positions from their index, no randomness), a huge "STRIP MADE" (with its Japanese translation) shrinking like a stamp, a 0.36 s shake, "Hop n / 5 cleared" | 1.8 |
+| Outlanding (out) | `outlandings` grows and the hop stays | a brown curtain over the whole screen, a huge "OUTLANDED", "attempt n / 3 on this hop", a shake. No paper (no celebration) | 1.4 |
+| On by trailer (trailer, a failure) | `trailered` grows (3 outlandings on the same hop) | a grey curtain over the whole screen, a huge "ON BY TRAILER", a shake. No paper | 1.6 |
+| Landing that arrives at a heavy scene or the ending (landed) | the hop advances and `banner = 0` | only a faint shadow at the bottom and a small "Down". No rays, paper or shake (heavy scenes are not celebrated) | 1.2 |
+| Stall (in progress) | while `stall = 1` | a red band around the edge of the screen (pulsing between 4 and 14 px). The "STALL" label at the bottom left stays | while it lasts |
 
-- 押す操作は `#cheer` を通り抜ける(`pointer-events: none`)ので、場面の選択や操作は演出の間も押せる。物語の進み方・時計は変わらない。
-- 動きを減らす設定(`prefers-reduced-motion: reduce`)では、放射光の色と文字だけを出し、紙片・刻印・揺れ・縁の脈を止める(縁の帯は太さ 6 px で固定)。
-- 音は足していない(BGM の上に効果音を重ねる仕組みが無く、物語の静けさの決まりを優先した)。足りない所として親 #33 に残す。
-- 確かめ方: `make smoke` の `flyFerry` が 2 通りの飛行で、成功の演出の回数 = C の `loud`、成功が重い場面・結末へ出ないこと、場外とトレーラーの演出の回数 = C の `outlandings`、mill・doors が静かな印で開くことを照らす。撮る回は種類ごとに 1 枚を `build/cheer-shots/` に書く。
+- Presses pass through `#cheer` (`pointer-events: none`), so scene choices and controls stay usable during the effects. The story's progress and clock do not change.
+- With reduced motion (`prefers-reduced-motion: reduce`), only the colour of the rays and the text appear; paper, stamp, shake and edge pulse stop (the edge band is fixed at 6 px).
+- No sound was added (there is no way to layer sound effects over the BGM, and the rule of the story's quiet was given priority). It is left as a gap in parent #33.
+- Verify: `flyFerry` in `make smoke` checks, over 2 different flights, that the number of success effects = C's `loud`, that success never appears for heavy scenes or the ending, that the number of outlanding and trailer effects = C's `outlandings`, and that mill and doors open with the quiet mark. The capture run writes one image per kind to `build/cheer-shots/`.
 
-## A2(#67): 進入の進捗を一隅の計器で示す
+## A2 (#67): show approach progress with a corner gauge
 
-物語の飛行中だけ、飛行の画面の右下(PC は風の札の上、縦持ちは右下の角)に計器 `#gauge` を置く。値は全部 C の状態から読む。
+Only during the story flight, the gauge `#gauge` sits at the bottom right of the flight view (above the wind label on PC, in the bottom-right corner in portrait). Every value is read from the C state.
 
-| 計器の部品 | C の値 | 見せ方 |
+| Gauge part | C value | How it looks |
 |---|---|---|
-| 進み具合の帯 | `x`・`strip`・`length`、試行の始まり = 最初の標本の `x` | 帯の上の ▶ が今の位置、黄土色の棒が滑走路(位置と長さ) |
-| 滑走路までの距離 | `strip − x`(m → km、小数 2 桁) | ⇥ と数字。下の計器「TO THE STRIP」と同じ値 |
-| 電池 | `charge`(秒)・`motor` | 電池の形の棒(試行の始まりからの最大の残量に対する割合)と秒。モーターが無い時は点線の空の電池と「no motor / モーターなし」 |
-| LOW | `lowOn` | 計器の縁が黄土色になり「LOW / 低い」の札。左下の LOW の札はそのまま |
+| Progress bar | `x`, `strip`, `length`; the start of the attempt = `x` of the first sample | ▶ on the bar is the current position, the ochre bar is the runway (position and length) |
+| Distance to the runway | `strip − x` (m → km, 2 decimals) | ⇥ and the number. The same value as the "TO THE STRIP" instrument below |
+| Battery | `charge` (seconds), `motor` | a battery-shaped bar (the share of the largest charge since the attempt started) and seconds. Without a motor, a dotted empty battery and "no motor" |
+| LOW | `lowOn` | the gauge's edge turns ochre with a "LOW" label. The LOW label at the bottom left stays |
 
-- 迎角・経路角は計器に出さない(迎角の指令と経路角を混同させない)。飛行経路の図・下の計器・操作は隠さない。場面・結末の間は計器を消す。
-- 動きを減らす設定でも動きの無い部品だけなので同じに読める。縦持ちでは左下の警告の幅を計器の分だけ狭め、重ならない。
+- The angle of attack and the flight path angle are not shown on the gauge (so the commanded angle of attack and the path angle are not confused). The flight path chart, the instruments below and the controls are not hidden. The gauge disappears during scenes and the ending.
+- With reduced motion it reads the same, because it only has static parts. In portrait, the warnings at the bottom left are narrowed by the gauge's width so they do not overlap.
 
-## A3(#68): 区間の結果と終わりをまとめる
+## A3 (#68): summarise each hop's result and the ending
 
-区間が終わった時(成功・トレーラー・静かな着地)に、C の値から 1 行を記録する(`logHop`): 区間の始まりから着地までの時間(試行を全部含む)・その区間の場外の回数・着地の後の電池とモーター。
+When a hop ends (success, trailer or quiet landing), one line is logged from the C values (`logHop`): the time from the start of the hop to touchdown (all attempts included), the number of outlandings on that hop, and the battery and motor after touchdown.
 
-| 画面 | 出す物 | 調子 |
+| Screen | What it shows | Tone |
 |---|---|---|
-| 区間の終わりに開く場面(weir・orchard) | その区間の 1 行(✓ 滑走路に着陸 / ⇢ トレーラー / · 着地、時間、場外の回数、モーターの残り秒) | 緑の縁 |
-| 重い場面(mill・doors) | 同じ 1 行 | 灰の縁(祝わない) |
-| 結末(The breaker's yard) | 5 区間の全部の行・飛行時間の合計・場外とトレーラーの回数・モーターを積んで着いたか | 灰の縁。モーターを失った物語なら「モーターなしで着いた。」をそのまま書く(祝いで隠さない) |
+| Scenes that open at the end of a hop (weir, orchard) | that hop's line (✓ landed on the strip / ⇢ trailer / · down, time, outlandings, motor seconds left) | green edge |
+| Heavy scenes (mill, doors) | the same line | grey edge (no celebration) |
+| Ending (The breaker's yard) | the lines of all 5 hops, the total flight time, the outlanding and trailer counts, and whether the glider arrived carrying its motor | grey edge. If the story lost the motor, it says "Arrived without a motor." as it is (not hidden by celebration) |
 
-- 記録は表示だけ。物語・電池・選択の結果を二度当てない(C の値を読むだけで、`_fw_answer` などは呼ばない)。
+- The log is display only. It never applies the story, battery or choice results twice (it only reads the C values and does not call `_fw_answer` or similar).
