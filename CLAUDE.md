@@ -7,6 +7,7 @@ It has the terminal version, CSV/SVG/GIF output, and a browser version that runs
   The rigid-body model with pitch rate, longitudinal static stability and an elevator is the separate `src/pitch.c` (M2 #2); only the browser pitch laboratory (`src/pitch_lab.c`, `web/pitch-lab.mjs`) and `./lift-pilot --pitch` use it.
   `flight_step` is left unchanged so the existing CSV/SVG/GIF and story JSON stay byte-identical.
 - The thin wing section of `src/airfoil.c` (lumped vortices, handbook page 6) is used only by `./lift-pilot --tunnel` and the handbook; the glider keeps its finite-wing lift slope of 5.5 per radian.
+- Prandtl's lifting line of `src/lifting.c` (Fourier collocation, handbook page 7) is used only by `./lift-pilot --wing` and the handbook; the glider keeps its polar constant k = 0.02.
 - The Last Ferry (the story flight) is `src/ferry.c`. Scenes open at the start and end of each hop and only change the battery, the runway position and length,
   the air movement (a uniform wind and vertical flow added to the position after RK4), the take-off height and whether the glider has a motor. `src/flight.c` is not changed.
   The lines are in `web/app.mjs`. The beat table is `docs/narrative/beats.json`; the bench output (play-order, ablation, tension) is written by `make story` (never by hand).
@@ -19,7 +20,7 @@ It has the terminal version, CSV/SVG/GIF output, and a browser version that runs
 - Python is 3.14, and `make -j` is at most 4.
 - The theory handbook is `docs/theory/`. `make theory-figs` regenerates the figures and the table of measured values from `tests/theory_figs.c`, and `make theory-check`
   fails on gaps in the coverage table (statement → page → figure → function → test), broken links, vanished function names and public functions not listed. When adding a law or rule, add its page, figure and table row in the same PR.
-  Keep the "30 statements" in the README equal to the number of rows in the table.
+  Keep the "31 statements" in the README equal to the number of rows in the table.
 - `make test` compares the bench rows byte for byte, so run `make story` and `make test` with the same Debian 13
   toolchain as the Dockerfile (`docker build .` or a Debian 13 + build-essential container).
 - CI runs only light PR tests (`make test` and `make plots` inside `docker build .`). The WASM build, screenshots and E2E are local only.

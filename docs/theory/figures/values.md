@@ -69,3 +69,7 @@ SI units: m, s, kg, N, rad unless a row says otherwise. Default aircraft: 300 kg
 | `airfoil-cm-flat` | flat plate at 4 deg: moment about the quarter chord (theory 0) | -5.52943e-18 | 0 | 5.53e-18 |
 | `airfoil-cm-cambered` | camber h = 0.04, 40 panels: moment about the quarter chord (theory -pi h) | -0.125585 | -0.125664 | 6.25e-04 |
 | `airfoil-cm-2` | camber h = 0.04, 2 panels: moment over -pi h (theory 1) | 0.75 | 1 | 2.50e-01 |
+| `lift-cl-elliptic` | elliptic wing, A = 6, 4 deg: C_L (theory 2 pi alpha / (1 + 2/A)) | 0.328987 | 0.328987 | 2.22e-16 |
+| `lift-cdi-elliptic` | the same: C_Di (theory C_L^2 / (pi A)) | 0.0057419 | 0.0057419 | 1.11e-16 |
+| `lift-e-rectangular` | rectangular wing, A = 6: span efficiency e | 0.953937 | 0 | 9.54e-01 |
+| `lift-e-taper` | 0.35-tapered wing, A = 6: span efficiency e | 0.991326 | 0 | 9.91e-01 |
