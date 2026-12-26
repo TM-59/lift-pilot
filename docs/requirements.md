@@ -92,6 +92,11 @@ Rigid-body pitch model (`src/pitch.c`): eigenvalue solver, trim as an equilibriu
 elevator step, divergence behind the neutral point, RK4 step limit.
 Tests: `test_pitch`.
 
+### REQ-airfoil
+Thin wing section (`src/airfoil.c`): lift slope within 5 % of 2π for the flat plate and two cambers, zero-lift angle within 5 % of −2h,
+no flat-plate moment about the quarter chord.
+Tests: `test_airfoil`.
+
 ### REQ-ferry
 The Last Ferry: equals `flight_step` with no story numbers, scene order, both endings, every story number, quiet heavy scenes,
 both choices' trade, and the representative `docs/narrative/` rows byte for byte.
