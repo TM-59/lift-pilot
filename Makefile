@@ -4,7 +4,7 @@ LDLIBS  += -lm
 # The terminal mode of src/main.c is POSIX; the feature macro is set here because a name starting
 # with an underscore and a capital letter is reserved inside the program.
 POSIX   := -D_POSIX_C_SOURCE=200809L
-SRC     := src/flight.c src/svg.c src/render.c src/gif.c src/pitch.c
+SRC     := src/flight.c src/svg.c src/render.c src/gif.c src/pitch.c src/airfoil.c
 EMCC    ?= emcc
 PYTHON  ?= python3
 PORT    ?= 4215
