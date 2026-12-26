@@ -63,3 +63,13 @@ SI units: m, s, kg, N, rad unless a row says otherwise. Default aircraft: 300 kg
 | `neutral-root` | smallest eigenvalue modulus at SM 0 (theory 0: neutral stability) | 6.22432e-16 | 0 | 6.22e-16 |
 | `rk4-pitch-limit` | largest stable step from the simulation (bisection), s (theory: abs R(lambda dt) = 1) | 0.63339 | 0.63339 | 5.42e-08 |
 | `rk4-pitch-margin` | that limit over the game step 0.02 s (reported) | 31.6695 | 31.6695 | 0.00e+00 |
+| `airfoil-slope` | flat plate, 40 panels: lift slope between -4 and 4 deg [1/rad] (theory 2 pi) | 6.28319 | 6.28319 | 3.33e-16 |
+| `airfoil-slope-cambered` | the same with camber h = 0.04 (theory 2 pi) | 6.28319 | 6.28319 | 0.00e+00 |
+| `airfoil-alpha0` | zero-lift angle with camber h = 0.04 [rad] (theory -2h) | -0.08 | -0.08 | 2.78e-15 |
+| `airfoil-cm-flat` | flat plate at 4 deg: moment about the quarter chord (theory 0) | -5.52943e-18 | 0 | 5.53e-18 |
+| `airfoil-cm-cambered` | camber h = 0.04, 40 panels: moment about the quarter chord (theory -pi h) | -0.125585 | -0.125664 | 6.25e-04 |
+| `airfoil-cm-2` | camber h = 0.04, 2 panels: moment over -pi h (theory 1) | 0.75 | 1 | 2.50e-01 |
+| `lift-cl-elliptic` | elliptic wing, A = 6, 4 deg: C_L (theory 2 pi alpha / (1 + 2/A)) | 0.328987 | 0.328987 | 2.22e-16 |
+| `lift-cdi-elliptic` | the same: C_Di (theory C_L^2 / (pi A)) | 0.0057419 | 0.0057419 | 1.11e-16 |
+| `lift-e-rectangular` | rectangular wing, A = 6: span efficiency e | 0.953937 | 0 | 9.54e-01 |
+| `lift-e-taper` | 0.35-tapered wing, A = 6: span efficiency e | 0.991326 | 0 | 9.91e-01 |

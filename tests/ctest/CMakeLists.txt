@@ -15,6 +15,8 @@ endfunction()
 
 tm_check("test_flight [REQ-glide-physics]" "unit;trace" ./test_flight)
 tm_check("test_pitch [REQ-pitch-model]" "unit;trace" ./test_pitch)
+tm_check("test_airfoil [REQ-airfoil]" "unit;trace" ./test_airfoil)
+tm_check("test_lifting [REQ-lifting-line]" "unit;trace" ./test_lifting)
 tm_check("test_gif" "unit" ./test_gif)
 tm_check("test_observer [REQ-glide-physics]" "unit;trace" ./test_observer)
 tm_check("test_ferry [REQ-ferry]" "unit;trace" ./test_ferry)

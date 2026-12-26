@@ -6,8 +6,10 @@
 #include <time.h>
 #include <unistd.h>
 
+#include "airfoil.h"
 #include "flight.h"
 #include "gif.h"
+#include "lifting.h"
 #include "pitch.h"
 #include "render.h"
 #include "svg.h"
@@ -282,6 +284,176 @@ static int play(void)
     return st == LANDED && on_runway ? 0 : 2;
 }
 
+#define TUNNEL_PANELS 40
+#define TUNNEL_COLS 48
+#define TUNNEL_ROWS 13
+
+/* One frame of the wind tunnel: the section seen from the side (leading edge left, wind from the
+ * left), its lift from airfoil_solve and the thin-airfoil value 2 pi (alpha + 2h). */
+static void tunnel_frame(double alpha, double camber, const char *eol)
+{
+    AirfoilSpec spec = {TUNNEL_PANELS, alpha, camber};
+    double gamma[TUNNEL_PANELS];
+    if (airfoil_solve(spec, gamma) != 0) {
+        return;
+    }
+    char rows[TUNNEL_ROWS][TUNNEL_COLS + 1];
+    for (int r = 0; r < TUNNEL_ROWS; r++) {
+        for (int c = 0; c < TUNNEL_COLS; c++) {
+            rows[r][c] = r == TUNNEL_ROWS / 2 && c % 4 == 0 ? '-' : ' ';
+        }
+        rows[r][TUNNEL_COLS] = '\0';
+    }
+    const int lead = 8, chord = 32;
+    for (int c = 0; c <= chord; c++) {
+        double x = (double)c / chord;
+        /* height of the camber line above the leading edge, nose up for positive alpha;
+         * rows are drawn half as tall as columns are wide */
+        double z = 4.0 * camber * x * (1.0 - x) * cos(alpha) - x * sin(alpha);
+        int r = TUNNEL_ROWS / 2 - (int)lround(z * chord * 0.5);
+        if (r >= 0 && r < TUNNEL_ROWS) {
+            rows[r][lead + c] = '#';
+        }
+    }
+    for (int r = 0; r < TUNNEL_ROWS; r++) {
+        printf(" %s%s", rows[r], eol);
+    }
+    double cl = airfoil_lift_coeff(spec, gamma);
+    printf("alpha %5.1f deg  camber %.2f  C_L %6.3f  2 pi (alpha + 2h) %6.3f  C_m,c/4 %6.3f%s",
+           alpha * 57.2958, camber, cl, 2.0 * 3.14159265358979 * (alpha + 2.0 * camber),
+           airfoil_moment_coeff(spec, gamma), eol);
+}
+
+/* Thin-airfoil theory (handbook S30): tilt a wing section in a wind tunnel and read its lift.
+ * Without a terminal it prints the flat plate at 4 degrees and the cambered section at 0. */
+static int tunnel(void)
+{
+    if (!isatty(STDIN_FILENO)) {
+        tunnel_frame(deg(4.0), 0.0, "\n");
+        tunnel_frame(0.0, 0.04, "\n");
+        return 0;
+    }
+    tcgetattr(STDIN_FILENO, &saved);
+    struct termios raw = saved;
+    raw.c_lflag &= ~((tcflag_t)ICANON | (tcflag_t)ECHO);
+    raw.c_cc[VMIN] = 0;
+    raw.c_cc[VTIME] = 0;
+    tcsetattr(STDIN_FILENO, TCSANOW, &raw);
+    if (atexit(restore) != 0) {
+        restore();
+        return 1;
+    }
+    (void)fputs("\033[2J\033[?25l", stdout);
+    int tenths = 40, camber = 0; /* angle in tenths of a degree, camber in hundredths */
+    struct timespec tick = {0, 50 * 1000000L};
+    for (;;) {
+        char c;
+        while (read(STDIN_FILENO, &c, 1) == 1) {
+            if (c == 'q') {
+                return 0;
+            }
+            if (c == 'w' && tenths < 120) {
+                tenths += 5;
+            }
+            if (c == 's' && tenths > -120) {
+                tenths -= 5;
+            }
+            if (c == 'c') {
+                camber = (camber + 2) % 6;
+            }
+        }
+        (void)fputs("\033[H", stdout);
+        tunnel_frame(deg(tenths / 10.0), camber / 100.0, "\033[K\n");
+        puts("w/s tilt the wing  c camber 0 / 0.02 / 0.04  q quit   (inviscid: no stall)\033[K");
+        (void)fflush(stdout);
+        nanosleep(&tick, NULL);
+    }
+}
+
+#define WING_COLS 61
+#define WING_TERMS 20
+
+/* One frame of the wing view: the planform from above (span across, chord down, scaled to the
+ * root chord of a rectangular wing of the same area) and its lift, induced drag and e. */
+static void wing_frame(WingSpec spec, const char *name, const char *eol)
+{
+    double a[WING_TERMS];
+    if (lifting_solve(spec, a) != 0) {
+        return;
+    }
+    WingCoeffs c = lifting_coeffs(spec, a);
+    double rows = 24.0 / spec.aspect; /* rows for the chord 1 / A of the rectangular wing x 24 */
+    for (int r = 0; r < 12; r++) {
+        char line[WING_COLS + 1];
+        for (int k = 0; k < WING_COLS; k++) {
+            double y = (double)k / (WING_COLS - 1) - 0.5;
+            double ch = lifting_chord(spec, acos(-2.0 * y));
+            line[k] = (double)r < ch * spec.aspect * rows ? '#' : ' ';
+        }
+        line[WING_COLS] = '\0';
+        printf(" %s%s", line, eol);
+    }
+    printf("%s wing, aspect ratio %.0f, alpha %.1f deg%s", name, spec.aspect, spec.alpha * 57.2958,
+           eol);
+    printf("C_L %.4f   C_Di %.5f   C_L^2/(pi A) %.5f   e %.4f%s", c.cl, c.cdi,
+           c.cl * c.cl / (3.14159265358979 * spec.aspect), c.e, eol);
+}
+
+/* Prandtl's lifting line (handbook S31): change the aspect ratio and the planform and read the
+ * induced drag. Without a terminal it prints the elliptic and the rectangular wing at A = 6. */
+static int wing_view(void)
+{
+    static const double tapers[] = {-1.0, 1.0, 0.5, 0.35};
+    static const char *const names[] = {"elliptic", "rectangular", "0.5-tapered", "0.35-tapered"};
+    if (!isatty(STDIN_FILENO)) {
+        wing_frame((WingSpec){WING_TERMS, 6.0, -1.0, deg(4.0)}, names[0], "\n");
+        wing_frame((WingSpec){WING_TERMS, 6.0, 1.0, deg(4.0)}, names[1], "\n");
+        return 0;
+    }
+    tcgetattr(STDIN_FILENO, &saved);
+    struct termios raw = saved;
+    raw.c_lflag &= ~((tcflag_t)ICANON | (tcflag_t)ECHO);
+    raw.c_cc[VMIN] = 0;
+    raw.c_cc[VTIME] = 0;
+    tcsetattr(STDIN_FILENO, TCSANOW, &raw);
+    if (atexit(restore) != 0) {
+        restore();
+        return 1;
+    }
+    (void)fputs("\033[2J\033[?25l", stdout);
+    int aspect = 6, shape = 0, tenths = 40;
+    struct timespec tick = {0, 50 * 1000000L};
+    for (;;) {
+        char c;
+        while (read(STDIN_FILENO, &c, 1) == 1) {
+            if (c == 'q') {
+                return 0;
+            }
+            if (c == 'w' && aspect < 20) {
+                aspect++;
+            }
+            if (c == 's' && aspect > 3) {
+                aspect--;
+            }
+            if (c == 't') {
+                shape = (shape + 1) % 4;
+            }
+            if (c == 'a' && tenths < 100) {
+                tenths += 5;
+            }
+            if (c == 'z' && tenths > -50) {
+                tenths -= 5;
+            }
+        }
+        (void)fputs("\033[H", stdout);
+        wing_frame((WingSpec){WING_TERMS, aspect, tapers[shape], deg(tenths / 10.0)}, names[shape],
+                   "\033[K\n");
+        puts("w/s aspect ratio  t planform  a/z angle  q quit   (inviscid: no stall)\033[K");
+        (void)fflush(stdout);
+        nanosleep(&tick, NULL);
+    }
+}
+
 int main(int argc, char **argv)
 {
     if (argc > 1 && strcmp(argv[1], "--headless") == 0) {
@@ -292,6 +464,12 @@ int main(int argc, char **argv)
     }
     if (argc > 1 && strcmp(argv[1], "--pitch") == 0) {
         return pitch_chart(argc > 2 ? argv[2] : "pitch.svg");
+    }
+    if (argc > 1 && strcmp(argv[1], "--wing") == 0) {
+        return wing_view();
+    }
+    if (argc > 1 && strcmp(argv[1], "--tunnel") == 0) {
+        return tunnel();
     }
     if (argc > 1 && strcmp(argv[1], "--gif") == 0) {
         return gif_demo(argc > 2 ? argv[2] : "demo.gif");

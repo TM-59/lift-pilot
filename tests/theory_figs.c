@@ -1,8 +1,10 @@
 /* Regenerates every plotted figure of docs/theory and the table of measured values
  * (docs/theory/figures/values.md). Run with `make theory-figs`. Each figure is produced by the
  * same flight model (src/flight.c) and story layer (src/ferry.c) the game uses. */
+#include "../src/airfoil.h"
 #include "../src/ferry.h"
 #include "../src/flight.h"
+#include "../src/lifting.h"
 #include "../src/svg.h"
 #include "pitch_measure.h"
 
@@ -928,6 +930,127 @@ static void fig_pitch_rk4(void)
          "amplification per step", n, r, 3);
 }
 
+/* 06: thin-airfoil theory, the lumped-vortex section of src/airfoil.c against 2 pi (alpha + 2h). */
+static double section_cl(int n, double alpha, double camber)
+{
+    double gamma[64];
+    AirfoilSpec spec = {n, alpha, camber};
+    if (airfoil_solve(spec, gamma) != 0) {
+        (void)fprintf(stderr, "airfoil_solve failed\n");
+        exit(1);
+    }
+    return airfoil_lift_coeff(spec, gamma);
+}
+
+static double section_cm(int n, double alpha, double camber)
+{
+    double gamma[64];
+    AirfoilSpec spec = {n, alpha, camber};
+    if (airfoil_solve(spec, gamma) != 0) {
+        (void)fprintf(stderr, "airfoil_solve failed\n");
+        exit(1);
+    }
+    return airfoil_moment_coeff(spec, gamma);
+}
+
+static void fig_airfoil(void)
+{
+    int n = 0;
+    for (int i = -6; i <= 12; i++, n++) {
+        xs[n] = (float)i;
+        ya[n] = (float)section_cl(40, i * DEG, 0.0);
+        yb[n] = (float)section_cl(40, i * DEG, 0.04);
+        yc[n] = (float)(2.0 * PI * (i * DEG + 0.08));
+    }
+    double slope = (section_cl(40, 4.0 * DEG, 0.0) - section_cl(40, -4.0 * DEG, 0.0)) / (8.0 * DEG);
+    double slope_c =
+        (section_cl(40, 4.0 * DEG, 0.04) - section_cl(40, -4.0 * DEG, 0.04)) / (8.0 * DEG);
+    double c0 = section_cl(40, 0.0, 0.04), c1 = section_cl(40, 0.05, 0.04);
+    value("airfoil-slope",
+          "flat plate, 40 panels: lift slope between -4 and 4 deg [1/rad] (theory 2 pi)", slope,
+          2.0 * PI);
+    value("airfoil-slope-cambered", "the same with camber h = 0.04 (theory 2 pi)", slope_c,
+          2.0 * PI);
+    value("airfoil-alpha0", "zero-lift angle with camber h = 0.04 [rad] (theory -2h)",
+          -c0 * 0.05 / (c1 - c0), -0.08);
+    value("airfoil-cm-flat", "flat plate at 4 deg: moment about the quarter chord (theory 0)",
+          section_cm(40, 4.0 * DEG, 0.0), 0.0);
+    value("airfoil-cm-cambered",
+          "camber h = 0.04, 40 panels: moment about the quarter chord (theory -pi h)",
+          section_cm(40, 0.0, 0.04), -PI * 0.04);
+    Series s[] = {{"panels, flat plate", ya, "#1f77b4"},
+                  {"panels, camber 0.04", yb, "#2ca02c"},
+                  {"2 pi (alpha + 2h), h = 0.04", yc, "#d62728"}};
+    plot("airfoil-lift.svg",
+         "Thin-airfoil lift: 40 lumped vortices against 2 pi (alpha - alpha_L0)",
+         "angle of attack [deg]", "lift coefficient C_L", n, s, 3);
+    n = 0;
+    for (int panels = 2; panels <= 64; panels += 2, n++) {
+        xs[n] = (float)panels;
+        ya[n] = (float)(section_cl(panels, 4.0 * DEG, 0.04) / (2.0 * PI * (4.0 * DEG + 0.08)));
+        yb[n] = (float)(section_cm(panels, 0.0, 0.04) / (-PI * 0.04));
+    }
+    value("airfoil-cm-2", "camber h = 0.04, 2 panels: moment over -pi h (theory 1)",
+          section_cm(2, 0.0, 0.04) / (-PI * 0.04), 1.0);
+    Series p[] = {{"C_L / thin-airfoil value", ya, "#1f77b4"},
+                  {"C_m,c/4 / thin-airfoil value", yb, "#d62728"}};
+    plot("airfoil-panels.svg", "Camber 0.04: what the panel count changes",
+         "panels along the chord", "panel value / theory", n, p, 2);
+}
+
+/* 07: Prandtl's lifting line, span efficiency and induced drag against aspect ratio. */
+static WingCoeffs wing_at(double aspect, double taper)
+{
+    double a[20];
+    WingSpec spec = {20, aspect, taper, 4.0 * DEG};
+    if (lifting_solve(spec, a) != 0) {
+        (void)fprintf(stderr, "lifting_solve failed\n");
+        exit(1);
+    }
+    return lifting_coeffs(spec, a);
+}
+
+static void fig_lifting(void)
+{
+    static float yd[MAXN];
+    int n = 0;
+    for (int ar = 3; ar <= 20; ar++, n++) {
+        xs[n] = (float)ar;
+        ya[n] = (float)wing_at(ar, -1.0).e;
+        yb[n] = (float)wing_at(ar, 1.0).e;
+        yc[n] = (float)wing_at(ar, 0.5).e;
+        yd[n] = (float)wing_at(ar, 0.35).e;
+    }
+    Series se[] = {{"elliptic", ya, "#1f77b4"},
+                   {"rectangular", yb, "#d62728"},
+                   {"taper 0.5", yc, "#2ca02c"},
+                   {"taper 0.35", yd, "#9467bd"}};
+    plot("lifting-efficiency.svg", "Span efficiency e from the lifting line", "aspect ratio A", "e",
+         n, se, 4);
+    n = 0;
+    for (int ar = 3; ar <= 20; ar++, n++) {
+        WingCoeffs ell = wing_at(ar, -1.0);
+        double cl = 2.0 * PI * 4.0 * DEG / (1.0 + 2.0 / ar);
+        xs[n] = (float)ar;
+        ya[n] = (float)(1000.0 * ell.cdi);
+        yb[n] = (float)(1000.0 * cl * cl / (PI * ar));
+        yc[n] = (float)(1000.0 * wing_at(ar, 1.0).cdi);
+    }
+    Series sd[] = {{"elliptic, lifting line", ya, "#1f77b4"},
+                   {"C_L^2 / (pi A), elliptic theory", yb, "#d62728"},
+                   {"rectangular, lifting line", yc, "#2ca02c"}};
+    plot("lifting-drag.svg", "Induced drag at 4 deg against aspect ratio", "aspect ratio A",
+         "1000 x C_Di", n, sd, 3);
+    WingCoeffs e6 = wing_at(6.0, -1.0), r6 = wing_at(6.0, 1.0), t6 = wing_at(6.0, 0.35);
+    double cl6 = 2.0 * PI * 4.0 * DEG / (1.0 + 2.0 / 6.0);
+    value("lift-cl-elliptic", "elliptic wing, A = 6, 4 deg: C_L (theory 2 pi alpha / (1 + 2/A))",
+          e6.cl, cl6);
+    value("lift-cdi-elliptic", "the same: C_Di (theory C_L^2 / (pi A))", e6.cdi,
+          cl6 * cl6 / (PI * 6.0));
+    value("lift-e-rectangular", "rectangular wing, A = 6: span efficiency e", r6.e, 0.0);
+    value("lift-e-taper", "0.35-tapered wing, A = 6: span efficiency e", t6.e, 0.0);
+}
+
 int main(int argc, char **argv)
 {
     (void)snprintf(dir, sizeof dir, "%s", argc > 1 ? argv[1] : "docs/theory/figures");
@@ -962,6 +1085,8 @@ int main(int argc, char **argv)
     fig_elevator_step();
     fig_divergence();
     fig_pitch_rk4();
+    fig_airfoil();
+    fig_lifting();
     if (fclose(values) != 0) {
         return 1;
     }
