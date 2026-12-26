@@ -1627,7 +1627,7 @@
     }
   }
   /* Phones held sideways: the flight view on the left at the screen height, controls on the right. */
-  /* At 360 px the Japanese bar (English, ?, 飛び方, ♪) still needs room beside the brand (#87). */
+  /* At 360 px the Japanese bar (English, ?, the Japanese "How it flies" link, ♪) still needs room beside the brand (#87). */
   @media (max-width: 370px) {
     .brand {
       font-size: 15px;
