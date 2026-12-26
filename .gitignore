@@ -13,6 +13,7 @@ story_bench
 theory_figs
 test_pitch
 test_airfoil
+test_lifting
 test-results/
 .tm-ctest/
 .tm-home/

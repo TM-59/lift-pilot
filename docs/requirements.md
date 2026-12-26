@@ -97,6 +97,11 @@ Thin wing section (`src/airfoil.c`): lift slope within 5 % of 2π for the flat p
 no flat-plate moment about the quarter chord.
 Tests: `test_airfoil`.
 
+### REQ-lifting-line
+Prandtl's lifting line (`src/lifting.c`): the elliptic wing's C_L and C_Di within 1 % of 2πα/(1 + 2/A) and C_L²/(πA) and e within 1e-3 of 1 for A = 4, 6, 8, 12;
+rectangular and tapered wings have e < 1 and more induced drag.
+Tests: `test_lifting`.
+
 ### REQ-ferry
 The Last Ferry: equals `flight_step` with no story numbers, scene order, both endings, every story number, quiet heavy scenes,
 both choices' trade, and the representative `docs/narrative/` rows byte for byte.

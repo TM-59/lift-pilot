@@ -24,6 +24,9 @@ test_pitch: src/flight.c src/pitch.c tests/test_pitch.c src/flight.h src/pitch.h
 test_airfoil: src/airfoil.c tests/test_airfoil.c src/airfoil.h
 	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) $(LDLIBS)
 
+test_lifting: src/lifting.c tests/test_lifting.c src/lifting.h
+	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) $(LDLIBS)
+
 test_gif: src/gif.c tests/test_gif.c
 	$(CC) $(CFLAGS) -o $@ $^ $(LDLIBS)
 
@@ -41,10 +44,11 @@ story_bench: $(FERRY) tests/story_bench.c $(FERRY_H)
 
 # The story rows are compared byte for byte; generate and check them with the
 # Debian 13 toolchain of the Dockerfile so libm rounds the same way everywhere.
-test: test_flight test_pitch test_airfoil test_gif test_observer test_ferry story_bench
+test: test_flight test_pitch test_airfoil test_lifting test_gif test_observer test_ferry story_bench
 	./test_flight
 	./test_pitch
 	./test_airfoil
+	./test_lifting
 	./test_gif
 	./test_observer
 	./test_ferry
@@ -110,7 +114,7 @@ theory-check:
 	$(PYTHON) scripts/theory_check.py
 
 clean:
-	rm -f lift-pilot test_flight test_pitch test_airfoil test_gif test_observer test_ferry story_bench
+	rm -f lift-pilot test_flight test_pitch test_airfoil test_lifting test_gif test_observer test_ferry story_bench
 	rm -rf build dist
 
 # ---- M61: local-only test standard (~/project-context/rules/test-standard.json) ----
@@ -120,7 +124,7 @@ TM_TEST_PYTHON ?= python3.14
 TM_TEST_CMAKE ?= cmake
 TM_TEST_CTEST ?= ctest
 TM_TEST_NPM_CACHE ?= $(HOME)/.npm
-TM_UNIT_BINS := test_flight test_pitch test_airfoil test_gif test_observer test_ferry story_bench
+TM_UNIT_BINS := test_flight test_pitch test_airfoil test_lifting test_gif test_observer test_ferry story_bench
 
 .PHONY: test-unit check test-trace test-perf test-e2e tm-ctest tm-deps test-tm-unit test-tm-trace test-tm-perf test-tm-e2e
 test-unit:
