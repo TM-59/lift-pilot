@@ -10,5 +10,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["web/*.mjs", "web/*.d.ts", "web/*.d.mts", "scripts/*.cjs"]
+  "include": ["web/*.js", "web/*.mjs", "web/*.d.ts", "web/*.d.mts", "scripts/*.cjs"]
 }

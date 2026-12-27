@@ -32,6 +32,12 @@ It has the terminal version, CSV/SVG/GIF output, and a browser version that runs
 - Real screenshots are in `docs/images/`; the original artwork, its prompts and the decisions are in `assets/art/` and `docs/art-direction.md`.
 - Story playback controls (#22): there are 0 time-driven story scenes (a scene waits until a choice is pressed; the bar, the demo and the clock run on game time). A PR that adds a time-driven scene must add skip, 2x fast-forward, 0.5x slow motion, pause and resume at the same time.
 
+## How to play
+
+- How to play is ? in the header and a button in the guide above the view (the guide stays on screen on every phone). `web/help.js` draws the page: it is a copy of the shared file, so do not edit it. The words and pictures are in `web/help_text.mjs` (Japanese and English). A flight in the air waits while the page is open.
+- `make help-check` compares the page's numbers and button names with `src/ferry.c`, `src/flight.c` and `web/i18n.mjs`. When a control, a limit or a label changes, change the page in the same PR.
+- The dialog "Controls and practice" (`#howto`) opens from the bottom of the page.
+
 ## BGM (2026-11-27, issue #29)
 
 - Only the browser version has BGM. `cue()` in `web/bgm.mjs` picks the track from the screen: entrance, manual approach, demos and pitch laboratory = valley (the base ballad); The Last Ferry hops = hop (the battle role, pulse, 0.4x while paused); scenes = story (0.7x, 0.4x in heavy scenes); The breaker's yard = yard. All instrumental. The terminal version, GIF and CSV/SVG are silent.

@@ -855,10 +855,20 @@ async function practiceCheck(browser, origin, track) {
     await page.clock.runFor(5000);
     const again = await snapshot(page);
     check(again.practice === 4 && again.guide.tone !== 'coach', `${name}: practice not repeated`);
-    await page.locator('#howto-open').click();
+    // The How to play page stops the flight; its last button opens the controls and practice.
+    await page.locator('#help-guide').click();
+    check(
+      (await page.locator('#tmhelp').isVisible()) &&
+        (await page.locator('#tmhelp svg').count()) === 5,
+      `${name}: How to play opens with a picture per step`,
+    );
+    const held = (await snapshot(page)).time;
+    await page.clock.runFor(1000);
+    check((await snapshot(page)).time === held, `${name}: the flight waits behind the page`);
+    await page.locator('#tmhelp .row button').click();
     check(
       (await page.locator('#howto').isVisible()) && (await page.locator('#howto li').count()) === 6,
-      `${name}: the how-to-play page opens`,
+      `${name}: the controls and practice page opens`,
     );
     await page.locator('#howto-practice').click();
     const redo = await snapshot(page);
