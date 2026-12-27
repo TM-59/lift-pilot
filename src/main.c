@@ -472,7 +472,7 @@ static int propeller_lab(void)
         double area = pi * diameter * diameter * 0.25;
         PropellerResult propeller;
         if (propeller_at_power(density, area, speed, power, &propeller) != 0) {
-            fputs("Propeller lab could not solve the disc.\n", stderr);
+            (void)fputs("Propeller lab could not solve the disc.\n", stderr);
             return 1;
         }
         climb_rate = (propeller.thrust - drag) * speed / weight;

@@ -1064,7 +1064,7 @@ static void fig_propeller(void)
             double area = PI * diameters[j] * diameters[j] * 0.25;
             PropellerResult result;
             if (propeller_at_power(1.2, area, speed, 576.0, &result) != 0) {
-                fputs("cannot solve propeller plot point\n", stderr);
+                (void)fputs("cannot solve propeller plot point\n", stderr);
                 exit(1);
             }
             curves[j][i] = (float)result.efficiency;

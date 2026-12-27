@@ -12,8 +12,8 @@ static int failures;
 static void check_near(const char *metric, double actual, double expected, double tolerance)
 {
     if (!(fabs(actual - expected) <= tolerance)) {
-        fprintf(stderr, "%s: got %.15g, expected %.15g within %.3g\n", metric, actual, expected,
-                tolerance);
+        (void)fprintf(stderr, "%s: got %.15g, expected %.15g within %.3g\n", metric, actual,
+                      expected, tolerance);
         failures++;
     }
 }
