@@ -12,6 +12,7 @@
       "requirements": [
         "REQ-actuator-disc",
         "REQ-airfoil",
+        "REQ-cruise",
         "REQ-ferry",
         "REQ-glide-physics",
         "REQ-lifting-line",

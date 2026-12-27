@@ -12,7 +12,7 @@ PORT    ?= 4215
 .PHONY: all test bench story story-check web play smoke plots clean theory-figs theory-check
 all: lift-pilot
 
-lift-pilot: $(SRC) src/main.c src/propeller.c src/propeller.h src/rocket.c src/rocket.h
+lift-pilot: $(SRC) src/main.c src/propeller.c src/propeller.h src/rocket.c src/rocket.h src/cruise.c src/cruise.h
 	$(CC) $(CFLAGS) $(POSIX) -o $@ $(filter %.c,$^) $(LDLIBS)
 
 test_flight: $(SRC) tests/test_flight.c
@@ -33,6 +33,9 @@ test_propeller: src/propeller.c src/propeller.h tests/test_propeller.c
 test_rocket: src/rocket.c src/rocket.h tests/test_rocket.c
 	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) $(LDLIBS)
 
+test_cruise: src/cruise.c src/cruise.h tests/test_cruise.c
+	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) $(LDLIBS)
+
 test_gif: src/gif.c tests/test_gif.c
 	$(CC) $(CFLAGS) -o $@ $^ $(LDLIBS)
 
@@ -50,13 +53,14 @@ story_bench: $(FERRY) tests/story_bench.c $(FERRY_H)
 
 # The story rows are compared byte for byte; generate and check them with the
 # Debian 13 toolchain of the Dockerfile so libm rounds the same way everywhere.
-test: test_flight test_pitch test_airfoil test_lifting test_propeller test_rocket test_gif test_observer test_ferry story_bench
+test: test_flight test_pitch test_airfoil test_lifting test_propeller test_rocket test_cruise test_gif test_observer test_ferry story_bench
 	./test_flight
 	./test_pitch
 	./test_airfoil
 	./test_lifting
 	./test_propeller
 	./test_rocket
+	./test_cruise
 	./test_gif
 	./test_observer
 	./test_ferry
@@ -110,7 +114,7 @@ plots: lift-pilot
 	head -c6 docs/demo.gif | grep -q GIF89a
 
 # Regenerates the plotted figures and the measured-values table of docs/theory (one command).
-theory_figs: $(FERRY) src/pitch.c src/svg.c src/airfoil.c src/lifting.c src/propeller.c src/propeller.h src/rocket.c src/rocket.h tests/theory_figs.c src/airfoil.h src/lifting.h src/flight.h src/ferry.h src/svg.h src/pitch.h tests/pitch_measure.h
+theory_figs: $(FERRY) src/pitch.c src/svg.c src/airfoil.c src/lifting.c src/propeller.c src/propeller.h src/rocket.c src/rocket.h src/cruise.c src/cruise.h tests/theory_figs.c src/airfoil.h src/lifting.h src/flight.h src/ferry.h src/svg.h src/pitch.h tests/pitch_measure.h
 	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) $(LDLIBS)
 
 theory-figs: theory_figs
@@ -122,7 +126,7 @@ theory-check:
 	$(PYTHON) scripts/theory_check.py
 
 clean:
-	rm -f lift-pilot test_flight test_pitch test_airfoil test_lifting test_propeller test_rocket test_gif test_observer test_ferry story_bench
+	rm -f lift-pilot test_flight test_pitch test_airfoil test_lifting test_propeller test_rocket test_cruise test_gif test_observer test_ferry story_bench
 	rm -rf build dist
 
 # ---- M61: local-only test standard (~/project-context/rules/test-standard.json) ----
@@ -132,7 +136,7 @@ TM_TEST_PYTHON ?= python3.14
 TM_TEST_CMAKE ?= cmake
 TM_TEST_CTEST ?= ctest
 TM_TEST_NPM_CACHE ?= $(HOME)/.npm
-TM_UNIT_BINS := test_flight test_pitch test_airfoil test_lifting test_propeller test_rocket test_gif test_observer test_ferry story_bench
+TM_UNIT_BINS := test_flight test_pitch test_airfoil test_lifting test_propeller test_rocket test_cruise test_gif test_observer test_ferry story_bench
 
 .PHONY: test-unit check test-trace test-perf test-e2e tm-ctest tm-deps test-tm-unit test-tm-trace test-tm-perf test-tm-e2e
 test-unit:

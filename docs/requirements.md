@@ -112,6 +112,11 @@ Rocket equation (`src/rocket.c`): the simulated burnout speed within 0.5 % (held
 the gravity loss g t_b, and the best split of two stages at the geometric mean of the start mass and the payload.
 Tests: `test_rocket`.
 
+### REQ-cruise
+Long-range cruise (`src/cruise.c`): the simulated range of a cruise climb within 1e-9 of Breguet (V/c)(L/D) ln(W0/W1), of a level cruise
+within 1e-9 of the arctangent formula, and the planned fuel burned over exactly the planned distance.
+Tests: `test_cruise`.
+
 ### REQ-ferry
 The Last Ferry: equals `flight_step` with no story numbers, scene order, both endings, every story number, quiet heavy scenes,
 both choices' trade, and the representative `docs/narrative/` rows byte for byte.

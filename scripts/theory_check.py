@@ -28,7 +28,7 @@ def refs(cell: str) -> list[tuple[str, str]]:
 
 
 index = (THEORY / "README.md").read_text(encoding="utf-8")
-pages = {p.name: p.read_text(encoding="utf-8") for p in sorted(THEORY.glob("0*.md"))}
+pages = {p.name: p.read_text(encoding="utf-8") for p in sorted(THEORY.glob("[0-9]*.md"))}
 values = (
     (THEORY / "figures/values.md").read_text(encoding="utf-8")
     if (THEORY / "figures/values.md").exists()
