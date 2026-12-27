@@ -7,12 +7,14 @@
 #include <unistd.h>
 
 #include "airfoil.h"
+#include "cruise.h"
 #include "flight.h"
 #include "gif.h"
 #include "lifting.h"
 #include "pitch.h"
 #include "propeller.h"
 #include "render.h"
+#include "rocket.h"
 #include "svg.h"
 
 #define RUNWAY_X 4200.0
@@ -493,6 +495,251 @@ static int propeller_lab(void)
     }
 }
 
+#define ROCKET_ROWS 16
+#define ROCKET_TOP 4000.0 /* metres shown; the view stops before the faster rocket gets there */
+#define ROCKET_END 8.0
+
+/* The toy rocket of handbook page 9: 0.1 kg payload, 0.1 kg of tanks, 0.2 kg of propellant. With
+ * two stages the first one gets the given share (in percent) of the tanks and the propellant. */
+static Rocket toy_rocket(int stages, int percent)
+{
+    double first = stages == 2 ? percent / 100.0 : 1.0;
+    return (Rocket){stages,
+                    {0.1 * first, 0.1 * (1.0 - first)},
+                    {0.2 * first, 0.2 * (1.0 - first)},
+                    0.1,
+                    800.0,
+                    0.05,
+                    9.81};
+}
+
+/* One frame of the rocket view: both rockets above the ground, then their state and the formula. */
+static void rocket_frame(const Rocket *r, const RocketState *s, int percent, const char *eol)
+{
+    for (int row = ROCKET_ROWS - 1; row >= 0; row--) {
+        char line[41];
+        memset(line, ' ', sizeof line - 1);
+        line[sizeof line - 1] = '\0';
+        for (int k = 0; k < 2; k++) {
+            int at = (int)(s[k].height / ROCKET_TOP * ROCKET_ROWS);
+            int column = 10 + 18 * k;
+            if (row == at) {
+                line[column] = (char)(s[k].stage == 0 && r[k].stages == 2 ? 'A' : '^');
+            } else if (row == at - 1 && s[k].stage < r[k].stages && s[k].time > 0.0) {
+                line[column] = '*';
+            }
+        }
+        printf("%5.0f m |%s%s", ROCKET_TOP * row / ROCKET_ROWS, line, eol);
+    }
+    printf("        +----- one stage ------- two stages ---%s", eol);
+    printf("t %.2f s   first stage: %d %% of the tanks and the propellant%s", s[0].time, percent,
+           eol);
+    for (int k = 0; k < 2; k++) {
+        printf("%s  mass %.3f kg   speed %6.1f m/s   height %6.0f m   v_e ln(m0/mf) %.1f m/s%s",
+               k == 0 ? "one stage " : "two stages", s[k].mass, s[k].speed, s[k].height,
+               rocket_ideal_speed(&r[k]), eol);
+    }
+}
+
+/* Two toy rockets of the same mass, propellant and thrust, one with a second stage (handbook S33).
+ * Without a terminal it prints the pad and the burnout. */
+static int rocket_view(void)
+{
+    int percent = 50;
+    Rocket r[2] = {toy_rocket(1, percent), toy_rocket(2, percent)};
+    RocketState s[2];
+    if (rocket_start(&r[0], &s[0]) != 0 || rocket_start(&r[1], &s[1]) != 0) {
+        return 1;
+    }
+    if (!isatty(STDIN_FILENO)) {
+        rocket_frame(r, s, percent, "\n");
+        for (int step = 0; step < 400; step++) {
+            rocket_step(&r[0], &s[0], 0.01);
+            rocket_step(&r[1], &s[1], 0.01);
+        }
+        rocket_frame(r, s, percent, "\n");
+        return 0;
+    }
+    tcgetattr(STDIN_FILENO, &saved);
+    struct termios raw = saved;
+    raw.c_lflag &= ~((tcflag_t)ICANON | (tcflag_t)ECHO);
+    raw.c_cc[VMIN] = 0;
+    raw.c_cc[VTIME] = 0;
+    tcsetattr(STDIN_FILENO, TCSANOW, &raw);
+    if (atexit(restore) != 0) {
+        restore();
+        return 1;
+    }
+    (void)fputs("\033[2J\033[?25l", stdout);
+    int flying = 0;
+    struct timespec tick = {0, 50 * 1000000L};
+    for (;;) {
+        char c;
+        int again = 0;
+        while (read(STDIN_FILENO, &c, 1) == 1) {
+            if (c == 'q') {
+                return 0;
+            }
+            if (c == ' ') {
+                again = s[0].time > 0.0;
+                flying = 1;
+            }
+            if ((c == 'w' && percent < 90) || (c == 's' && percent > 10)) {
+                percent += c == 'w' ? 5 : -5;
+                again = 1;
+                flying = 0;
+            }
+        }
+        if (again) {
+            r[1] = toy_rocket(2, percent);
+            if (rocket_start(&r[0], &s[0]) != 0 || rocket_start(&r[1], &s[1]) != 0) {
+                return 1;
+            }
+        }
+        for (int step = 0; step < 5 && flying && s[0].time < ROCKET_END - 0.005; step++) {
+            rocket_step(&r[0], &s[0], 0.01);
+            rocket_step(&r[1], &s[1], 0.01);
+        }
+        (void)fputs("\033[H", stdout);
+        rocket_frame(r, s, percent, "\033[K\n");
+        puts("space launch  w/s bigger / smaller first stage  q quit   (no air drag)\033[K");
+        (void)fflush(stdout);
+        nanosleep(&tick, NULL);
+    }
+}
+
+#define RANGE_COLS 60
+#define RANGE_ROWS 8
+#define RANGE_EMPTY 60e3 /* weight without fuel, N */
+
+/* The ferry flight: the plan, the flight so far and its heights along the route. */
+typedef struct {
+    int route_km, fuel_kn;
+    int flying, landed; /* landed: 1 at the destination, -1 out of fuel */
+    double height[RANGE_COLS];
+    CruiseState state;
+} FerryPlan;
+
+/* The jet of handbook page 10. */
+static const Cruiser ferry_jet = {30.0, 0.02, 0.045, 2e-4, 200.0, 0.5};
+
+static int ferry_reset(FerryPlan *p)
+{
+    p->flying = 0;
+    p->landed = 0;
+    memset(p->height, 0, sizeof p->height);
+    return cruise_start(&ferry_jet, RANGE_EMPTY + 1e3 * p->fuel_kn, &p->state);
+}
+
+/* One minute of flight, shortened at the destination. */
+static void ferry_minute(FerryPlan *p)
+{
+    double left = 1e3 * p->route_km - p->state.distance;
+    int column = (int)(p->state.distance / (1e3 * p->route_km) * RANGE_COLS);
+    if (column < RANGE_COLS) {
+        p->height[column] = p->state.height;
+    }
+    cruise_step(&ferry_jet, CRUISE_CLIMB, &p->state, fmin(60.0, left / ferry_jet.speed));
+    if (p->state.weight < RANGE_EMPTY) {
+        p->landed = -1;
+    } else if (left <= 60.0 * ferry_jet.speed) {
+        p->landed = 1;
+    }
+}
+
+/* One frame of the range view: the height along the route, then the plan and how it went. */
+static void ferry_frame(const FerryPlan *p, const char *eol)
+{
+    for (int row = RANGE_ROWS - 1; row >= 0; row--) {
+        char line[RANGE_COLS + 1];
+        double height = 6000.0 + 1000.0 * row;
+        for (int k = 0; k < RANGE_COLS; k++) {
+            line[k] = p->height[k] >= height && p->height[k] < height + 1000.0 ? '#' : ' ';
+        }
+        line[RANGE_COLS] = '\0';
+        printf("%6.0f m |%s|%s", height, line, eol);
+    }
+    printf("route %d km, fuel %d kN on an aircraft of 60 kN, L/D 16, 720 km/h%s", p->route_km,
+           p->fuel_kn, eol);
+    printf("flown %5.0f km in %4.1f h, fuel left %5.1f kN, height %5.0f m%s",
+           p->state.distance / 1e3, p->state.time / 3600.0,
+           fmax(0.0, (p->state.weight - RANGE_EMPTY) / 1e3), p->state.height, eol);
+    if (p->landed == 0) {
+        printf("%s%s", p->flying ? "on the way" : "ready", eol);
+        return;
+    }
+    printf("%s Breguet asks for %.1f kN; this fuel reaches %.0f km%s",
+           p->landed > 0 ? "Arrived." : "The tanks ran dry on the way.",
+           cruise_fuel(&ferry_jet, RANGE_EMPTY, 1e3 * p->route_km) / 1e3,
+           cruise_range(&ferry_jet, RANGE_EMPTY + 1e3 * p->fuel_kn, RANGE_EMPTY) / 1e3, eol);
+}
+
+/* Fuel for a long ferry flight (handbook S34). Without a terminal it flies 5000 km with 20 kN,
+ * which is too little, and with 23 kN. */
+static int range_view(void)
+{
+    FerryPlan p = {.route_km = 5000, .fuel_kn = 20};
+    if (ferry_reset(&p) != 0) {
+        return 1;
+    }
+    if (!isatty(STDIN_FILENO)) {
+        for (; p.fuel_kn <= 23; p.fuel_kn += 3) {
+            if (ferry_reset(&p) != 0) {
+                return 1;
+            }
+            while (p.landed == 0) {
+                ferry_minute(&p);
+            }
+            ferry_frame(&p, "\n");
+        }
+        return 0;
+    }
+    tcgetattr(STDIN_FILENO, &saved);
+    struct termios raw = saved;
+    raw.c_lflag &= ~((tcflag_t)ICANON | (tcflag_t)ECHO);
+    raw.c_cc[VMIN] = 0;
+    raw.c_cc[VTIME] = 0;
+    tcsetattr(STDIN_FILENO, TCSANOW, &raw);
+    if (atexit(restore) != 0) {
+        restore();
+        return 1;
+    }
+    (void)fputs("\033[2J\033[?25l", stdout);
+    struct timespec tick = {0, 50 * 1000000L};
+    for (;;) {
+        char c;
+        int again = 0, launch = 0;
+        while (read(STDIN_FILENO, &c, 1) == 1) {
+            if (c == 'q') {
+                return 0;
+            }
+            if (c == ' ') {
+                launch = 1;
+            }
+            if ((c == 'w' && p.fuel_kn < 60) || (c == 's' && p.fuel_kn > 2)) {
+                p.fuel_kn += c == 'w' ? 1 : -1;
+                again = 1;
+            }
+            if ((c == 'd' && p.route_km < 9000) || (c == 'a' && p.route_km > 1000)) {
+                p.route_km += c == 'd' ? 500 : -500;
+                again = 1;
+            }
+        }
+        if ((again || launch) && ferry_reset(&p) != 0) {
+            return 1;
+        }
+        p.flying = p.flying || launch;
+        for (int minute = 0; minute < 4 && p.flying && p.landed == 0; minute++) {
+            ferry_minute(&p);
+        }
+        (void)fputs("\033[H", stdout);
+        ferry_frame(&p, "\033[K\n");
+        puts("w/s fuel  a/d route  space take off  q quit   (cruise only, no reserves)\033[K");
+        (void)fflush(stdout);
+        nanosleep(&tick, NULL);
+    }
+}
+
 int main(int argc, char **argv)
 {
     if (argc > 1 && strcmp(argv[1], "--headless") == 0) {
@@ -506,6 +753,12 @@ int main(int argc, char **argv)
     }
     if (argc > 1 && strcmp(argv[1], "--wing") == 0) {
         return wing_view();
+    }
+    if (argc > 1 && strcmp(argv[1], "--range") == 0) {
+        return range_view();
+    }
+    if (argc > 1 && strcmp(argv[1], "--rocket") == 0) {
+        return rocket_view();
     }
     if (argc > 1 && strcmp(argv[1], "--propeller") == 0) {
         return propeller_lab();
