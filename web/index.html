@@ -12,7 +12,7 @@
 <header class="topbar">
   <a class="brand" href="./" aria-label="Lift Pilot home"><span class="brandmark" aria-hidden="true">↗</span> LIFT <strong>PILOT</strong></a>
   <span class="eyebrow" data-i18n="page.eyebrow">A SMALL FLIGHT LABORATORY</span>
-  <span class="header-end"><button type="button" id="lang" lang="ja" data-i18n="lang.switch" data-i18n-label="lang.switchLabel" aria-label="Show the page in Japanese">日本語</button><button type="button" id="howto-open" data-i18n-label="howto.open" aria-label="How to play" aria-haspopup="dialog">?</button><a class="about-link" href="#field-notes"><span data-i18n="page.how">How it flies</span> <span aria-hidden="true">↘</span></a><button type="button" id="mute" aria-pressed="false" aria-label="Mute music" title="Music on · M mutes">♪</button></span>
+  <span class="header-end"><button type="button" id="lang" lang="ja" data-i18n="lang.switch" data-i18n-label="lang.switchLabel" aria-label="Show the page in Japanese">日本語</button><button type="button" id="help" data-i18n-label="help.open" aria-label="How to play" aria-haspopup="dialog">?</button><a class="about-link" href="#field-notes"><span data-i18n="page.how">How it flies</span> <span aria-hidden="true">↘</span></a><button type="button" id="mute" aria-pressed="false" aria-label="Mute music" title="Music on · M mutes">♪</button></span>
 </header>
 <main>
   <section class="intro"><div><p class="eyebrow" data-i18n="intro.eyebrow">01 / THE APPROACH</p><h1><span data-i18n="intro.h1a">Less engine.</span><br><em data-i18n="intro.h1b">More understanding.</em></h1></div>
@@ -21,6 +21,7 @@
     <section class="flight-panel" aria-label="Flight observation">
       <div class="view-heading"><span><i class="live-dot" aria-hidden="true"></i> <span id="mode-name">MANUAL APPROACH</span></span><span id="clock">00:00.0</span></div>
       <div class="guide" id="guide">
+        <button type="button" id="help-guide" data-i18n="help.open">How to play</button>
         <p><span class="guide-key" data-i18n="guide.goal">GOAL</span> <span id="goal-line">Loading the flight model…</span></p>
         <p><span class="guide-key" data-i18n="guide.next">NEXT</span> <span id="next-step" aria-live="polite">Wait a moment.</span></p>
         <button type="button" id="coach-skip" hidden data-i18n="coach.skip">Skip the practice</button>
@@ -126,7 +127,7 @@
   <section id="field-notes" class="field-notes"><p class="eyebrow" data-i18n="notes.eyebrow">FIELD NOTES</p><div><h2 data-i18n="notes.h2">Height is energy in reserve.</h2><p data-i18n="notes.p1">Raise the nose and speed can become height. Go beyond the stall angle and lift falls while drag rises. The speed–height experiment adds 10% airspeed to a trimmed glide; the measured trace shows the resulting phugoid.</p></div><div><h3 data-i18n="notes.h3">A deliberately small model</h3><p data-i18n="notes.p2">Point-mass motion, RK4 at 0.02 s, constant air density and a parabolic drag polar. No thermals or roll; pitch-rate dynamics only in the pitch laboratory, which is a separate rigid-body model. In the last ferry, wind and sinking air move the whole air mass at a constant speed; the glider's equations are the same. Flight simulation for exploration; not flight instruction.</p><a href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/lift-to-drag-l-d-ratio/" target="_blank" rel="noreferrer" data-i18n="notes.link">Read about lift / drag at NASA ↗</a></div></section>
 </main>
 <dialog id="howto" aria-labelledby="howto-title">
-  <h2 id="howto-title" data-i18n="howto.title">How to play</h2>
+  <h2 id="howto-title" data-i18n="howto.title">Controls and practice</h2>
   <ul>
     <li data-i18n="howto.nose">Nose: + / W raises it, − / S lowers it. It sets the angle of attack α, and α follows over about a second.</li>
     <li data-i18n="howto.motor">Motor: Motor 100% / R climbs while the battery lasts, Motor 0% / F glides. P pauses, M mutes the music.</li>
@@ -140,6 +141,7 @@
 </dialog>
 <footer><span>LIFT PILOT <span class="muted">/ C11 flight dynamics</span></span><span data-i18n="footer.motto">Take your time. Keep your airspeed.</span></footer>
 <noscript>This interactive flight laboratory requires JavaScript and WebAssembly. The terminal simulator remains available from the repository.</noscript>
+<script defer src="help.js"></script>
 <script type="module" src="app.mjs"></script>
 <script type="module" src="pitch-lab.mjs"></script>
 </body>

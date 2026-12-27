@@ -70,8 +70,8 @@ export const DICT = {
       'Read the middle chart to the end: α in ° and pitch rate q in °/s against time t in s.',
     'plab.kick': 'Kick the nose and compare the eigenvalues on the right.',
     'coach.skip': 'Skip the practice',
-    'howto.open': 'How to play',
-    'howto.title': 'How to play',
+    'help.open': 'How to play',
+    'howto.title': 'Controls and practice',
     'howto.nose':
       'Nose: + / W raises it, − / S lowers it. It sets the angle of attack α, and α follows over about a second.',
     'howto.motor':
@@ -462,8 +462,8 @@ export const DICT = {
     'plab.read': '真ん中の図を最後まで読む: 時間 t [s] に対する迎角 α [°] とピッチ角速度 q [°/s]。',
     'plab.kick': '機首を蹴り、右の図の固有値と比べる。',
     'coach.skip': '練習を飛ばす',
-    'howto.open': '遊び方',
-    'howto.title': '遊び方',
+    'help.open': '遊び方',
+    'howto.title': '操作と練習',
     'howto.nose':
       '機首: + / W で上げ、− / S で下げる。決めるのは迎角 α で、α は 1 秒ほどかけて追う。',
     'howto.motor':

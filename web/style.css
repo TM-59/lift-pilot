@@ -1364,8 +1364,16 @@
   #story-result p:last-child {
     margin: 6px 0 0;
   }
-  /* How to play (#73): a dialog opened from the header, never stored. */
-  #howto-open {
+  /* How to play: ? in the header, and a button in the guide, which stays on screen on every phone. */
+  #help-guide {
+    float: right;
+    min-height: 44px;
+    margin: 0 0 4px 12px;
+    padding: 0 12px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  #help {
     width: 44px;
     height: 44px;
     min-height: 44px;
