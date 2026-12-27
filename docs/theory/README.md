@@ -15,6 +15,9 @@ Why the program is correct, from the repository alone: every law, numerical rule
 5. [Pitch dynamics: the rigid body](05-pitch.md) — pitching moment and static margin, the rigid-body equations, the short period and the phugoid from the eigenvalues, the elevator step, divergence behind the neutral point, the RK4 step limit, the pitch laboratory
 6. [Thin-airfoil theory: the lift slope 2π](06-thin-airfoil.md) — a wing section of lumped vortices in a wind tunnel, the lift slope 2π, the zero-lift angle of camber, the quarter-chord moment
 7. [Prandtl's lifting line](07-lifting-line.md) — the finite wing's circulation as a Fourier series, the lift slope a₀/(1 + a₀/(πA)), induced drag C_L²/(πeA), e = 1 for the elliptic wing
+8. [Propeller momentum theory](08-actuator-disc.md) — ideal efficiency, disc loading, and excess power for climb
+9. [The rocket equation](09-rocket.md) — burnout speed from the mass ratio, the gravity loss, and what a second stage gains
+10. [How far a load of fuel goes](10-breguet.md) — the Breguet range of a cruise climb, the shorter level flight, and the fuel for a given distance
 
 ## How the pieces depend on each other
 
@@ -62,6 +65,9 @@ flowchart TD
     S30["S30 thin-airfoil lift slope 2π"] --> S02
     S30 --> S31["S31 lifting line, induced drag"]
     S31 --> S03
+    S07 --> S32["S32 actuator disc and climb"]
+    S33["S33 rocket equation and staging"]
+    S03 --> S34["S34 Breguet range"]
 ```
 
 ## Coverage: statement → page → figure → code → test
@@ -99,6 +105,9 @@ flowchart TD
 | S29 | From the pitch model to the pitch laboratory | [5](05-pitch.md) | mermaid | `src/pitch_lab.c#pl_reset`, `src/pitch_lab.c#pl_elevator`, `src/pitch_lab.c#pl_kick`, `src/pitch_lab.c#pl_step`, `src/pitch_lab.c#pl_value` | `scripts/smoke.cjs#_pl_value` |
 | S30 | Thin-airfoil lift slope $C_L = 2\pi(\alpha - \alpha_{L0})$ | [6](06-thin-airfoil.md) | `figures/airfoil-lift.svg`, `figures/airfoil-panels.svg` | `src/airfoil.c#airfoil_solve`, `src/airfoil.c#airfoil_lift_coeff`, `src/airfoil.c#airfoil_moment_coeff` | `tests/test_airfoil.c#test_lift_slope_is_two_pi`, `tests/test_airfoil.c#test_zero_lift_angle_follows_camber`, `tests/test_airfoil.c#test_flat_plate_lifts_at_quarter_chord`, `tests/theory_figs.c#airfoil-slope` |
 | S31 | Lifting line: $C_{D,i} = C_L^2/(\pi e A)$, $e = 1$ for the elliptic wing | [7](07-lifting-line.md) | `figures/lifting-efficiency.svg`, `figures/lifting-drag.svg` | `src/lifting.c#lifting_solve`, `src/lifting.c#lifting_coeffs`, `src/lifting.c#lifting_chord` | `tests/test_lifting.c#test_elliptic_wing_has_e_one`, `tests/test_lifting.c#test_other_wings_pay_more`, `tests/theory_figs.c#lift-cdi-elliptic` |
+| S32 | Actuator disc: $P = 2\rho A u(V + u)^2$, $\eta = V/(V+u)$ | [8](08-actuator-disc.md) | mermaid, `figures/propeller-efficiency.svg` | `src/propeller.c#propeller_at_power` | `tests/test_propeller.c#test_reference_cases`, `tests/test_propeller.c#test_momentum_curve` |
+| S33 | Rocket: $\Delta v = v_e \ln(m_0/m_f)$, summed over the stages | [9](09-rocket.md) | `figures/rocket-speed.svg`, `figures/rocket-split.svg` | `src/rocket.c#rocket_start`, `src/rocket.c#rocket_step`, `src/rocket.c#rocket_ideal_speed` | `tests/test_rocket.c#test_burnout_speed`, `tests/test_rocket.c#test_gravity_loss`, `tests/test_rocket.c#test_best_split`, `tests/test_rocket.c#test_coarse_steps_split_at_burnout`, `tests/test_rocket.c#test_invalid_rockets` |
+| S34 | Cruise climb: $R = (V/c)(L/D)\ln(W_0/W_1)$ | [10](10-breguet.md) | `figures/cruise-range.svg`, `figures/cruise-height.svg` | `src/cruise.c#cruise_start`, `src/cruise.c#cruise_step`, `src/cruise.c#cruise_range`, `src/cruise.c#cruise_fuel` | `tests/test_cruise.c#test_cruise_climb`, `tests/test_cruise.c#test_level_cruise`, `tests/test_cruise.c#test_climb_goes_farther`, `tests/test_cruise.c#test_fuel_plan`, `tests/test_cruise.c#test_invalid_cruises` |
 
 Tests named `tests/theory_figs.c#…` are measurements recorded in [figures/values.md](figures/values.md) by `make theory-figs`, not assertions of `make test`. S09, S11 and S16 are covered only that way; turning them into assertions is a follow-up. Writing S17 down exposed a defect in the start value of the glide-made readout (issue #15), since fixed; the story numbers were retuned with it (see `docs/validation.md`).
 
@@ -111,4 +120,4 @@ Tests named `tests/theory_figs.c#…` are measurements recorded in [figures/valu
 
 ## Reading the source against this table
 
-Functions reviewed for this handbook: every declaration in `src/flight.h`, `src/observer.h`, `src/ferry.h`, `src/pitch.h`, `src/pitch_lab.h`, `src/airfoil.h`, `src/lifting.h`, `src/render.h`, `src/svg.h` and `src/gif.h`, plus the static helpers `derivative`, `advance` and `dynamic_pressure` in `src/flight.c` and `energy_height`, `glide_step`, `launch`, `start_hop`, `outland`, `clear_hop` in `src/ferry.c`, and `pitch_derivative`, `pitch_advance` in `src/pitch.c`, `camber_slope`, `solve_dense` in `src/airfoil.c`, and `valid`, `solve_dense` in `src/lifting.c`. `src/main.c` (terminal program and plots) and `src/ferry_web.c` (WebAssembly wrapper) call these functions and state no law of their own.
+Functions reviewed for this handbook: every declaration in `src/flight.h`, `src/observer.h`, `src/ferry.h`, `src/pitch.h`, `src/pitch_lab.h`, `src/airfoil.h`, `src/lifting.h`, `src/propeller.h`, `src/rocket.h`, `src/cruise.h`, `src/render.h`, `src/svg.h` and `src/gif.h`, plus the static helpers `derivative`, `advance` and `dynamic_pressure` in `src/flight.c` and `energy_height`, `glide_step`, `launch`, `start_hop`, `outland`, `clear_hop` in `src/ferry.c`, and `pitch_derivative`, `pitch_advance` in `src/pitch.c`, `camber_slope`, `solve_dense` in `src/airfoil.c`, and `valid`, `solve_dense` in `src/lifting.c`. `src/main.c` (terminal program and plots) and `src/ferry_web.c` (WebAssembly wrapper) call these functions and state no law of their own.
