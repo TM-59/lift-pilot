@@ -10,11 +10,13 @@
     "trace": {
       "framework": "CTest",
       "requirements": [
+        "REQ-actuator-disc",
         "REQ-airfoil",
         "REQ-ferry",
         "REQ-glide-physics",
         "REQ-lifting-line",
-        "REQ-pitch-model"
+        "REQ-pitch-model",
+        "REQ-rocket"
       ],
       "description": "Only the unit testcases named with a [REQ-...] marker."
     },

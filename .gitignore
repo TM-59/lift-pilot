@@ -15,6 +15,7 @@ test_pitch
 test_airfoil
 test_lifting
 test_propeller
+test_rocket
 test-results/
 .tm-ctest/
 .tm-home/

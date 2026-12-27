@@ -107,6 +107,11 @@ Axial actuator disc (`src/propeller.c`): match ideal propulsive efficiency withi
 momentum and power balances within 1e-9 in SI units. Static thrust delivers zero useful power.
 Tests: `test_propeller`.
 
+### REQ-rocket
+Rocket equation (`src/rocket.c`): the simulated burnout speed within 0.5 % (held to 1e-9) of v_e ln(m0/mf) for one and two stages,
+the gravity loss g t_b, and the best split of two stages at the geometric mean of the start mass and the payload.
+Tests: `test_rocket`.
+
 ### REQ-ferry
 The Last Ferry: equals `flight_step` with no story numbers, scene order, both endings, every story number, quiet heavy scenes,
 both choices' trade, and the representative `docs/narrative/` rows byte for byte.
