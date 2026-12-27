@@ -1,4 +1,5 @@
 import { BgmPlayer, cue } from './bgm.mjs';
+import { icons, text } from './help_text.mjs';
 import { firstLang, lang, missing, onLang, setLang, t } from './i18n.mjs';
 import createFlight from './physics.mjs';
 
@@ -927,7 +928,6 @@ $('coach-skip').addEventListener('click', () => {
   render();
 });
 const howto = $as('howto', HTMLDialogElement);
-$('howto-open').addEventListener('click', () => howto.showModal());
 $('howto-close').addEventListener('click', () => howto.close());
 $('howto-practice').addEventListener('click', () => {
   practice.step = state && !ferry && state.mode === 0 && !paused && !done() ? 0 : -1;
@@ -1526,6 +1526,37 @@ onLang((now) => {
 });
 langButton.addEventListener('click', () => setLang(lang() === 'ja' ? 'en' : 'ja'));
 setLang(firstLang(location.search, navigator.languages));
+// ------------------------------------------------------------------ how to play
+// help.js draws the page (a shared file, copied unchanged), help_text.mjs has its words. A flight in the
+// air waits while the page is open and goes on afterwards.
+let flying = false;
+const help = window.TmHelp.mount({
+  text,
+  icons,
+  lang,
+  setLang,
+  button: () => $('help-guide'),
+  pause: (on) => {
+    if (on) flying = Boolean(engine) && !paused && !done() && !inScene();
+    if (!flying) return;
+    paused = on;
+    accumulator = 0;
+    render();
+  },
+  place: () => [ferry, state?.hop, state?.scene, $('welcome').hidden, lang()],
+  clock: () => state?.time ?? 0,
+  play: () => {
+    startFerry();
+    answer(0);
+  },
+  extra: [
+    {
+      text: { ja: '操作の説明と練習を開く', en: 'Open the controls and practice' },
+      run: () => howto.showModal(),
+    },
+  ],
+});
+for (const id of ['help', 'help-guide']) $(id).addEventListener('click', help.open);
 window.__tmGate = {
   version: 1,
   get logical() {
