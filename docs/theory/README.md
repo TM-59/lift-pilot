@@ -15,7 +15,7 @@ Why the program is correct, from the repository alone: every law, numerical rule
 5. [Pitch dynamics: the rigid body](05-pitch.md) — pitching moment and static margin, the rigid-body equations, the short period and the phugoid from the eigenvalues, the elevator step, divergence behind the neutral point, the RK4 step limit, the pitch laboratory
 6. [Thin-airfoil theory: the lift slope 2π](06-thin-airfoil.md) — a wing section of lumped vortices in a wind tunnel, the lift slope 2π, the zero-lift angle of camber, the quarter-chord moment
 7. [Prandtl's lifting line](07-lifting-line.md) — the finite wing's circulation as a Fourier series, the lift slope a₀/(1 + a₀/(πA)), induced drag C_L²/(πeA), e = 1 for the elliptic wing
-8. [Propeller momentum theory](08-actuator-disc.md) — ideal efficiency, disk loading, and excess power for climb
+8. [Propeller momentum theory](08-actuator-disc.md) — ideal efficiency, disc loading, and excess power for climb
 
 ## How the pieces depend on each other
 
