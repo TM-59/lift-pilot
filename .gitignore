@@ -14,6 +14,7 @@ theory_figs
 test_pitch
 test_airfoil
 test_lifting
+test_propeller
 test-results/
 .tm-ctest/
 .tm-home/

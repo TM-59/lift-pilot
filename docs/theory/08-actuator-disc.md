@@ -12,7 +12,7 @@ At rest it can produce thrust while its useful propulsive power $TV$ is zero.
 **Assumptions.** The disc accelerates steady, incompressible flow uniformly along
 its axis. The surrounding air has density $\rho$. Swirl, blade drag and
 transmission losses are omitted. The result is an ideal efficiency bound for
-this flow model. [MIT Unified Engineering, §11.7.3](https://web.mit.edu/course/16/16.unified/www/SPRING/thermodynamics/notes/node86.html#SECTION07173000000000000000)
+this flow model. [MIT Unified Engineering, §11.7.3](https://web.mit.edu/course/16/16.unified/www/SPRING/thermodynamics/notes/node86.html)
 
 **Derivation.** For induced speed $u$, the velocity at the disc is $V+u$ and
 the far wake moves at $V+2u$. The mass flux is $\rho A(V+u)$, so the momentum
