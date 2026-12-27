@@ -49,9 +49,9 @@ void rocket_step(const Rocket *r, RocketState *s, double dt)
         /* The burnout lies in this step, or at its end up to rounding. */
         burn(r, s, r->flow, left);
         dt = fmax(0.0, dt - left);
-        s->mass -= s->propellant + r->tank[s->stage];
+        s->mass -= s->propellant + r->tank[s->stage == 0 ? 0 : 1];
         s->stage++;
-        s->propellant = s->stage < r->stages ? r->propellant[s->stage] : 0.0;
+        s->propellant = s->stage == 1 && r->stages == 2 ? r->propellant[1] : 0.0;
     }
     burn(r, s, 0.0, dt);
 }

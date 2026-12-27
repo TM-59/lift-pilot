@@ -25,11 +25,12 @@ static void check(const char *what, int ok)
     }
 }
 
-/* The toy rocket of page 9: a first stage with the given share of the tank and propellant mass. */
-static Rocket toy(int stages, double share)
+/* The toy rocket of page 9: a first stage with the given share of the tank and propellant mass; the
+ * share 1 is the single-stage rocket. */
+static Rocket toy(double share)
 {
-    Rocket r = {stages, {0.1, 0.0}, {0.2, 0.0}, 0.1, 800.0, 0.05, 0.0};
-    if (stages == 2) {
+    Rocket r = {share < 1.0 ? 2 : 1, {0.1, 0.0}, {0.2, 0.0}, 0.1, 800.0, 0.05, 0.0};
+    if (share < 1.0) {
         r.tank[0] = 0.1 * share;
         r.tank[1] = 0.1 * (1.0 - share);
         r.propellant[0] = 0.2 * share;
@@ -53,7 +54,7 @@ static RocketState burn_out(const Rocket *r, int steps)
 
 static void test_burnout_speed(void)
 {
-    Rocket one = toy(1, 1.0), two = toy(2, 0.5);
+    Rocket one = toy(1.0), two = toy(0.5);
     check_near("one stage", burn_out(&one, 1000).speed, 800.0 * log(2.0), 1e-9 * 554.518);
     check_near("two stages", burn_out(&two, 1000).speed, 800.0 * (log(4.0 / 3.0) + log(5.0 / 3.0)),
                1e-9 * 638.806);
@@ -77,7 +78,7 @@ static void test_burnout_speed(void)
 static void test_gravity_loss(void)
 {
     for (int stages = 1; stages <= 2; stages++) {
-        Rocket r = toy(stages, 0.5);
+        Rocket r = toy(stages == 1 ? 1.0 : 0.5);
         r.gravity = 9.81;
         double ideal = stages == 1 ? 800.0 * log(2.0) : 800.0 * log(20.0 / 9.0);
         RocketState s = burn_out(&r, 1000);
@@ -95,7 +96,7 @@ static void test_best_split(void)
     double best = 0.0, best_share = 0.0;
     for (int k = 1; k < 98; k++) {
         double share = k / 99.0; /* 66 / 99 is 2 / 3 */
-        Rocket r = toy(2, share);
+        Rocket r = toy(share);
         double speed = burn_out(&r, 200).speed;
         if (speed > best) {
             best = speed;
@@ -108,7 +109,7 @@ static void test_best_split(void)
 
 static void test_coarse_steps_split_at_burnout(void)
 {
-    Rocket r = toy(2, 0.5);
+    Rocket r = toy(0.5);
     RocketState s;
     check("start", rocket_start(&r, &s) == 0);
     for (int k = 0; k < 40; k++) {
@@ -123,7 +124,7 @@ static void test_coarse_steps_split_at_burnout(void)
 static void test_invalid_rockets(void)
 {
     RocketState s;
-    Rocket good = toy(1, 1.0);
+    Rocket good = toy(1.0);
     int accepted = rocket_start(&good, &s) == 0;
     Rocket bad[6];
     for (int k = 0; k < 6; k++) {

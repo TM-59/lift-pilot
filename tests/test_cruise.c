@@ -26,11 +26,11 @@ static void check(const char *what, int ok)
 /* The aircraft of page 10. */
 static const Cruiser jet = {30.0, 0.02, 0.045, 2e-4, 200.0, 0.5};
 
-/* Fly until the weight is at most w1; the state is then a little below it. */
-static CruiseState fly(const Cruiser *c, CruiseMode mode, double w0, double w1)
+/* Fly from 90 kN until the weight is at most w1; the state is then a little below it. */
+static CruiseState fly(CruiseMode mode, const Cruiser *c, double w1)
 {
     CruiseState s;
-    check("start", cruise_start(c, w0, &s) == 0);
+    check("start", cruise_start(c, 90e3, &s) == 0);
     for (int k = 0; k < 100000 && s.weight > w1; k++) {
         cruise_step(c, mode, &s, 60.0);
     }
@@ -38,21 +38,19 @@ static CruiseState fly(const Cruiser *c, CruiseMode mode, double w0, double w1)
     return s;
 }
 
-static double density(double height)
-{
-    return 1.225 * exp(-height / 7000.0);
-}
+static double density(double height) { return 1.225 * exp(-height / 7000.0); }
 
 static void test_cruise_climb(void)
 {
     check_near("formula, page 10", cruise_range(&jet, 90e3, 63e3), 16e6 * log(10.0 / 7.0), 1e-3);
     int compared = 0;
     for (int k = 0; k < 9; k++) {
+        int row = k / 3;
         Cruiser c = jet; /* k = 4 is the aircraft of page 10 */
         c.cl = 0.3 + 0.2 * (k % 3);
-        c.speed = 150.0 + 50.0 * (k / 3);
+        c.speed = 150.0 + 50.0 * row;
         double ratio = c.cl / (c.cd0 + c.k * c.cl * c.cl);
-        CruiseState start, s = fly(&c, CRUISE_CLIMB, 90e3, 63e3);
+        CruiseState start, s = fly(CRUISE_CLIMB, &c, 63e3);
         check("start", cruise_start(&c, 90e3, &start) == 0);
         double want = c.speed / c.consumption * ratio * log(90e3 / s.weight);
         check_near("range", s.distance, want, 1e-9 * want);
@@ -78,7 +76,7 @@ static void test_level_cruise(void)
     for (int k = 0; k < 3; k++) {
         Cruiser c = jet;
         c.cl = lift[k];
-        CruiseState start, s = fly(&c, CRUISE_LEVEL, 90e3, 63e3);
+        CruiseState start, s = fly(CRUISE_LEVEL, &c, 63e3);
         check("start", cruise_start(&c, 90e3, &start) == 0);
         double want = level_range(&c, 90e3, s.weight);
         check_near("level range", s.distance, want, 1e-9 * want);
@@ -92,7 +90,7 @@ static void test_climb_goes_farther(void)
     c.cl = sqrt(c.cd0 / c.k); /* the best L/D */
     for (int k = 1; k <= 5; k++) {
         double w1 = 90e3 * (1.0 - 0.1 * k);
-        CruiseState climb = fly(&c, CRUISE_CLIMB, 90e3, w1), level = fly(&c, CRUISE_LEVEL, 90e3, w1);
+        CruiseState climb = fly(CRUISE_CLIMB, &c, w1), level = fly(CRUISE_LEVEL, &c, w1);
         /* Per newton of fuel, so that the last step does not matter. */
         double far = climb.distance / log(90e3 / climb.weight);
         double near = level.distance / log(90e3 / level.weight);

@@ -11,14 +11,14 @@ static double height_for(const Cruiser *c, double weight)
     return -CRUISE_SCALE_HEIGHT * log(density / CRUISE_DENSITY);
 }
 
-/* Drag of the aircraft at a weight: at the lift coefficient c->cl in the climb, at the one the
- * height of the state asks for in level flight. */
-static double drag(const Cruiser *c, CruiseMode mode, double height, double weight)
+/* Drag of the aircraft at a weight reached within the step from the state s: at the lift
+ * coefficient c->cl in the climb, at the one the height of the state asks for in level flight. */
+static double drag(const Cruiser *c, CruiseMode mode, const CruiseState *s, double weight)
 {
     double lift_area = weight / c->cl; /* dynamic pressure times wing area */
     double cl = c->cl;
     if (mode == CRUISE_LEVEL) {
-        lift_area = 0.5 * CRUISE_DENSITY * exp(-height / CRUISE_SCALE_HEIGHT) * c->speed *
+        lift_area = 0.5 * CRUISE_DENSITY * exp(-s->height / CRUISE_SCALE_HEIGHT) * c->speed *
                     c->speed * c->area;
         cl = weight / lift_area;
     }
@@ -40,10 +40,10 @@ int cruise_start(const Cruiser *c, double weight, CruiseState *s)
 void cruise_step(const Cruiser *c, CruiseMode mode, CruiseState *s, double dt)
 {
     double burn = -c->consumption * dt;
-    double k1 = burn * drag(c, mode, s->height, s->weight);
-    double k2 = burn * drag(c, mode, s->height, s->weight + 0.5 * k1);
-    double k3 = burn * drag(c, mode, s->height, s->weight + 0.5 * k2);
-    double k4 = burn * drag(c, mode, s->height, s->weight + k3);
+    double k1 = burn * drag(c, mode, s, s->weight);
+    double k2 = burn * drag(c, mode, s, s->weight + 0.5 * k1);
+    double k3 = burn * drag(c, mode, s, s->weight + 0.5 * k2);
+    double k4 = burn * drag(c, mode, s, s->weight + k3);
     s->weight += (k1 + 2.0 * k2 + 2.0 * k3 + k4) / 6.0;
     s->distance += c->speed * dt;
     s->time += dt;
