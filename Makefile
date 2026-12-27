@@ -12,8 +12,8 @@ PORT    ?= 4215
 .PHONY: all test bench story story-check web play smoke plots clean theory-figs theory-check
 all: lift-pilot
 
-lift-pilot: $(SRC) src/main.c
-	$(CC) $(CFLAGS) $(POSIX) -o $@ $^ $(LDLIBS)
+lift-pilot: $(SRC) src/main.c src/propeller.c src/propeller.h
+	$(CC) $(CFLAGS) $(POSIX) -o $@ $(filter %.c,$^) $(LDLIBS)
 
 test_flight: $(SRC) tests/test_flight.c
 	$(CC) $(CFLAGS) -o $@ $^ $(LDLIBS)

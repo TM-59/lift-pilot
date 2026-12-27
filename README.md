@@ -122,6 +122,7 @@ make && ./lift-pilot            # interactive
 ./lift-pilot --pitch docs/pitch.svg  # rigid-body elevator step, two centre-of-gravity positions
 ./lift-pilot --tunnel           # wind tunnel: w/s tilt a thin wing section, c camber; C_L against 2π(α − α_L0)
 ./lift-pilot --wing             # lifting line: w/s aspect ratio, t planform; induced drag and span efficiency e
+./lift-pilot --propeller        # choose a diameter (1/2/3), compare efficiency, then climb (c)
 make test && make plots         # unit tests and docs/*.svg
 ```
 

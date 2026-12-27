@@ -11,6 +11,7 @@
 #include "gif.h"
 #include "lifting.h"
 #include "pitch.h"
+#include "propeller.h"
 #include "render.h"
 #include "svg.h"
 
@@ -454,6 +455,44 @@ static int wing_view(void)
     }
 }
 
+/* Compare the same aircraft and shaft power with three swept disc areas. */
+static int propeller_lab(void)
+{
+    const double speed = 10.0, power = 576.0, density = 1.2;
+    const double drag = 48.0, weight = 90.0 * 9.81, step_seconds = 5.0;
+    static const double diameters[] = {0.70, 1.10, 1.80};
+    const double pi = 3.14159265358979323846;
+    double altitude = 100.0, climb_rate = 0.0;
+    int selected = 2;
+
+    printf("Propeller lab | %.0f W, %.0f m/s, %.0f N drag\n", power, speed, drag);
+    puts("1/2/3 select diameter, c advance 5 seconds, q quit. Press Enter after each command.");
+    for (;;) {
+        double diameter = diameters[selected - 1];
+        double area = pi * diameter * diameter * 0.25;
+        PropellerResult propeller;
+        if (propeller_at_power(density, area, speed, power, &propeller) != 0) {
+            fputs("Propeller lab could not solve the disc.\n", stderr);
+            return 1;
+        }
+        climb_rate = (propeller.thrust - drag) * speed / weight;
+        printf("Diameter %.2f m | thrust %.2f N | efficiency %.2f%% | vertical speed %+.3f m/s | "
+               "altitude %.2f m\n",
+               diameter, propeller.thrust, 100.0 * propeller.efficiency, climb_rate, altitude);
+        (void)fflush(stdout);
+
+        char input[16];
+        if (fgets(input, sizeof input, stdin) == NULL || input[0] == 'q') {
+            return 0;
+        }
+        if (input[0] >= '1' && input[0] <= '3') {
+            selected = input[0] - '0';
+        } else if (input[0] == 'c') {
+            altitude = fmax(0.0, altitude + climb_rate * step_seconds);
+        }
+    }
+}
+
 int main(int argc, char **argv)
 {
     if (argc > 1 && strcmp(argv[1], "--headless") == 0) {
@@ -467,6 +506,9 @@ int main(int argc, char **argv)
     }
     if (argc > 1 && strcmp(argv[1], "--wing") == 0) {
         return wing_view();
+    }
+    if (argc > 1 && strcmp(argv[1], "--propeller") == 0) {
+        return propeller_lab();
     }
     if (argc > 1 && strcmp(argv[1], "--tunnel") == 0) {
         return tunnel();
