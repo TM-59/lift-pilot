@@ -5,6 +5,7 @@
 #include "../src/ferry.h"
 #include "../src/flight.h"
 #include "../src/lifting.h"
+#include "../src/propeller.h"
 #include "../src/svg.h"
 #include "pitch_measure.h"
 
@@ -1051,6 +1052,30 @@ static void fig_lifting(void)
     value("lift-e-taper", "0.35-tapered wing, A = 6: span efficiency e", t6.e, 0.0);
 }
 
+static void fig_propeller(void)
+{
+    const double diameters[] = {0.70, 1.10, 1.80};
+    float *curves[] = {ya, yb, yc};
+    enum { POINTS = 81 };
+    for (int i = 0; i < POINTS; i++) {
+        double speed = i * 0.25;
+        xs[i] = (float)speed;
+        for (size_t j = 0; j < sizeof diameters / sizeof diameters[0]; j++) {
+            double area = PI * diameters[j] * diameters[j] * 0.25;
+            PropellerResult result;
+            if (propeller_at_power(1.2, area, speed, 576.0, &result) != 0) {
+                (void)fputs("cannot solve propeller plot point\n", stderr);
+                exit(1);
+            }
+            curves[j][i] = (float)result.efficiency;
+        }
+    }
+    Series series[] = {
+        {"0.70 m", ya, "#1f77b4"}, {"1.10 m", yb, "#d62728"}, {"1.80 m", yc, "#2ca02c"}};
+    plot("propeller-efficiency.svg", "Ideal propulsive efficiency at 576 W", "airspeed (m/s)",
+         "efficiency", POINTS, series, 3);
+}
+
 int main(int argc, char **argv)
 {
     (void)snprintf(dir, sizeof dir, "%s", argc > 1 ? argv[1] : "docs/theory/figures");
@@ -1087,6 +1112,7 @@ int main(int argc, char **argv)
     fig_pitch_rk4();
     fig_airfoil();
     fig_lifting();
+    fig_propeller();
     if (fclose(values) != 0) {
         return 1;
     }

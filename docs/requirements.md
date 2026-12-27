@@ -102,6 +102,11 @@ Prandtl's lifting line (`src/lifting.c`): the elliptic wing's C_L and C_Di withi
 rectangular and tapered wings have e < 1 and more induced drag.
 Tests: `test_lifting`.
 
+### REQ-actuator-disc
+Axial actuator disc (`src/propeller.c`): match ideal propulsive efficiency within 1e-10 and
+momentum and power balances within 1e-9 in SI units. Static thrust delivers zero useful power.
+Tests: `test_propeller`.
+
 ### REQ-ferry
 The Last Ferry: equals `flight_step` with no story numbers, scene order, both endings, every story number, quiet heavy scenes,
 both choices' trade, and the representative `docs/narrative/` rows byte for byte.
