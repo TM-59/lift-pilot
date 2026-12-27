@@ -21,12 +21,12 @@ export const text = {
   ja: {
     goal: [
       '小さな飛行機を滑空させ、黄土色の滑走路へそっと降ろす。',
-      '物語「最後のフェリー」では、谷の 5 つの区間を飛び、海辺の買い手へ機体を届ける。',
+      '物語「最後のフェリー」では、谷の 5 つの区間を飛ぶ。機体を海辺の買い手へ届ける。',
     ],
     first: [
       '「最後のフェリーを飛ぶ」を押し、話を読んで答えを押す。',
       '画面の上の「次」に、今やる事が出る。まずはその通りに操作する。',
-      '「LOW」と出たら「モーター 100%」で上り、消えたら「モーター 0%」に戻す。',
+      '「LOW」と出たら「モーター 100%」で上る。消えたら「モーター 0%」に戻す。',
     ],
     loop: [
       '話を読み、答えを押す',
@@ -58,7 +58,7 @@ export const text = {
   en: {
     goal: [
       'Glide a small plane down and set it gently on the ochre strip.',
-      'In the story, The Last Ferry, fly five hops down the valley and hand the plane to its buyer on the coast.',
+      'The story, The Last Ferry, has five hops down the valley. Hand the plane to its buyer on the coast.',
     ],
     first: [
       'Press Fly the last ferry, read the talk and press an answer.',
