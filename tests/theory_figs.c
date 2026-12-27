@@ -2,10 +2,12 @@
  * (docs/theory/figures/values.md). Run with `make theory-figs`. Each figure is produced by the
  * same flight model (src/flight.c) and story layer (src/ferry.c) the game uses. */
 #include "../src/airfoil.h"
+#include "../src/cruise.h"
 #include "../src/ferry.h"
 #include "../src/flight.h"
 #include "../src/lifting.h"
 #include "../src/propeller.h"
+#include "../src/rocket.h"
 #include "../src/svg.h"
 #include "pitch_measure.h"
 
@@ -1076,6 +1078,121 @@ static void fig_propeller(void)
          "efficiency", POINTS, series, 3);
 }
 
+/* 09: the toy rocket of the handbook, one stage or two with the given share in the first one. */
+static Rocket toy_rocket(int stages, double share)
+{
+    double first = stages == 2 ? share : 1.0;
+    return (Rocket){stages,
+                    {0.1 * first, 0.1 * (1.0 - first)},
+                    {0.2 * first, 0.2 * (1.0 - first)},
+                    0.1,
+                    800.0,
+                    0.05,
+                    0.0};
+}
+
+/* Speed after the last burnout, in 200 steps a stage. */
+static double burnout_speed(const Rocket *r)
+{
+    RocketState s;
+    if (rocket_start(r, &s) != 0) {
+        exit(1);
+    }
+    for (int stage = 0; stage < r->stages; stage++) {
+        for (int k = 0; k < 200; k++) {
+            rocket_step(r, &s, r->propellant[stage] / r->flow / 200.0);
+        }
+    }
+    return s.speed;
+}
+
+static void fig_rocket(void)
+{
+    Rocket one = toy_rocket(1, 1.0), two = toy_rocket(2, 0.5);
+    RocketState a, b;
+    if (rocket_start(&one, &a) != 0 || rocket_start(&two, &b) != 0) {
+        exit(1);
+    }
+    int n = 121;
+    for (int i = 0; i < n; i++) {
+        xs[i] = (float)(0.04 * i);
+        ya[i] = (float)a.speed;
+        yb[i] = (float)b.speed;
+        for (int k = 0; k < 4; k++) {
+            rocket_step(&one, &a, 0.01);
+            rocket_step(&two, &b, 0.01);
+        }
+    }
+    Series speed[] = {{"one stage", ya, "#1f77b4"}, {"two equal stages", yb, "#d62728"}};
+    plot("rocket-speed.svg", "Two rockets with the same propellant and thrust, no gravity",
+         "time [s]", "speed [m/s]", n, speed, 2);
+    value("rocket-one-stage", "burnout speed of one stage [m/s] (theory 800 ln 2)",
+          burnout_speed(&one), 800.0 * log(2.0));
+    value("rocket-two-stages", "burnout speed of two equal stages [m/s] (theory 800 ln(20/9))",
+          burnout_speed(&two), 800.0 * log(20.0 / 9.0));
+
+    n = 91;
+    for (int i = 0; i < n; i++) {
+        double share = 0.05 + 0.01 * i;
+        Rocket r = toy_rocket(2, share);
+        xs[i] = (float)share;
+        ya[i] = (float)burnout_speed(&r);
+        yb[i] = (float)burnout_speed(&one);
+    }
+    Rocket best = toy_rocket(2, 2.0 / 3.0);
+    value("rocket-best-split",
+          "burnout speed with 2/3 in the first stage [m/s] (theory 1600 ln 1.5)",
+          burnout_speed(&best), 1600.0 * log(1.5));
+    Series split[] = {{"two stages", ya, "#d62728"}, {"one stage", yb, "#1f77b4"}};
+    plot("rocket-split.svg", "Burnout speed against the share of the first stage (best at 2/3)",
+         "share of the tanks and the propellant", "speed [m/s]", n, split, 2);
+}
+
+/* 10: distance against the fuel burned for the cruise climb and for level flight, and the height.
+ */
+static void fig_cruise(void)
+{
+    const Cruiser jet = {30.0, 0.02, 0.045, 2e-4, 200.0, 0.5};
+    CruiseState climb, level;
+    if (cruise_start(&jet, 90e3, &climb) != 0 || cruise_start(&jet, 90e3, &level) != 0) {
+        exit(1);
+    }
+    int n = 0;
+    static float height[MAXN], flat[MAXN];
+    for (; n < MAXN && climb.weight > 45e3; n++) {
+        xs[n] = (float)(climb.distance / 1e6);
+        ya[n] = (float)((90e3 - climb.weight) / 1e3);
+        yb[n] = (float)((90e3 - level.weight) / 1e3);
+        height[n] = (float)(climb.height / 1e3);
+        flat[n] = (float)(level.height / 1e3);
+        for (int k = 0; k < 10; k++) {
+            cruise_step(&jet, CRUISE_CLIMB, &climb, 60.0);
+            cruise_step(&jet, CRUISE_LEVEL, &level, 60.0);
+        }
+    }
+    Series fuel[] = {{"cruise climb", ya, "#1f77b4"}, {"level flight", yb, "#d62728"}};
+    plot("cruise-range.svg", "Fuel burned against the distance, 90 kN at take-off",
+         "distance [1000 km]", "fuel burned [kN]", n, fuel, 2);
+    Series heights[] = {{"cruise climb", height, "#1f77b4"}, {"level flight", flat, "#d62728"}};
+    plot("cruise-height.svg", "The cruise climb rises as the fuel burns", "distance [1000 km]",
+         "height [km]", n, heights, 2);
+
+    CruiseState s;
+    double fuel_needed = cruise_fuel(&jet, 63e3, 5000e3);
+    (void)cruise_start(&jet, 63e3 + fuel_needed, &s);
+    for (int k = 0; k < 500; k++) {
+        cruise_step(&jet, CRUISE_CLIMB, &s, 50.0);
+    }
+    value("cruise-5000km", "km flown on the fuel Breguet asks for over 5000 km", s.distance / 1e3,
+          5000.0);
+    value("cruise-arrival", "weight on arrival [kN] (theory: 63 without fuel)", s.weight / 1e3,
+          63.0);
+    value("cruise-climb-range", "range of the cruise climb down to the weight reached [km]",
+          climb.distance / 1e3, 16e3 * log(90e3 / climb.weight));
+    value("cruise-climb-height", "height gained [m] (theory 7000 ln(W0/W))",
+          climb.height - level.height, 7000.0 * log(90e3 / climb.weight));
+}
+
 int main(int argc, char **argv)
 {
     (void)snprintf(dir, sizeof dir, "%s", argc > 1 ? argv[1] : "docs/theory/figures");
@@ -1113,6 +1230,8 @@ int main(int argc, char **argv)
     fig_airfoil();
     fig_lifting();
     fig_propeller();
+    fig_rocket();
+    fig_cruise();
     if (fclose(values) != 0) {
         return 1;
     }

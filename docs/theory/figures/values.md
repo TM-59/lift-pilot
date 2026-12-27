@@ -73,3 +73,10 @@ SI units: m, s, kg, N, rad unless a row says otherwise. Default aircraft: 300 kg
 | `lift-cdi-elliptic` | the same: C_Di (theory C_L^2 / (pi A)) | 0.0057419 | 0.0057419 | 1.11e-16 |
 | `lift-e-rectangular` | rectangular wing, A = 6: span efficiency e | 0.953937 | 0 | 9.54e-01 |
 | `lift-e-taper` | 0.35-tapered wing, A = 6: span efficiency e | 0.991326 | 0 | 9.91e-01 |
+| `rocket-one-stage` | burnout speed of one stage [m/s] (theory 800 ln 2) | 554.518 | 554.518 | 1.76e-12 |
+| `rocket-two-stages` | burnout speed of two equal stages [m/s] (theory 800 ln(20/9)) | 638.806 | 638.806 | 2.94e-13 |
+| `rocket-best-split` | burnout speed with 2/3 in the first stage [m/s] (theory 1600 ln 1.5) | 648.744 | 648.744 | 1.46e-13 |
+| `cruise-5000km` | km flown on the fuel Breguet asks for over 5000 km | 5000 | 5000 | 0.00e+00 |
+| `cruise-arrival` | weight on arrival [kN] (theory: 63 without fuel) | 63 | 63 | 6.66e-16 |
+| `cruise-climb-range` | range of the cruise climb down to the weight reached [km] | 11160 | 11160 | 3.11e-15 |
+| `cruise-climb-height` | height gained [m] (theory 7000 ln(W0/W)) | 4882.5 | 4882.5 | 2.22e-16 |
