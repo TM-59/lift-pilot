@@ -1,5 +1,5 @@
-/* The rocket equation (handbook S33): src/rocket.c integrates the equation of motion and is compared
- * with v_e ln(m0 / mf) worked out here. Every comparison is written so that NaN fails. */
+/* The rocket equation (handbook S33): src/rocket.c integrates the equation of motion and is
+ * compared with v_e ln(m0 / mf) worked out here. Every comparison is written so that NaN fails. */
 #include <math.h>
 #include <stdio.h>
 
@@ -80,7 +80,13 @@ static void test_gravity_loss(void)
         Rocket r = toy(stages, 0.5);
         r.gravity = 9.81;
         double ideal = stages == 1 ? 800.0 * log(2.0) : 800.0 * log(20.0 / 9.0);
-        check_near("vertical burn", burn_out(&r, 1000).speed, ideal - 9.81 * 4.0, 1e-9 * ideal);
+        RocketState s = burn_out(&r, 1000);
+        check_near("vertical burn", s.speed, ideal - 9.81 * 4.0, 1e-9 * ideal);
+        if (stages == 1) {
+            /* The integral of v_e ln(m0 / (m0 - flow t)) - g t up to m0 / mf = 2. */
+            double height = 800.0 * 4.0 * (1.0 - log(2.0)) - 0.5 * 9.81 * 16.0;
+            check_near("height at burnout", s.height, height, 1e-9 * height);
+        }
     }
 }
 
