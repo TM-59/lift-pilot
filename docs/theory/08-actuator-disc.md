@@ -28,6 +28,8 @@ flowchart LR
     B --> T["Useful power TV"]
 ```
 
+![At the same shaft power, larger diameters give higher ideal efficiency at each positive airspeed. All three curves start at zero.](figures/propeller-efficiency.svg)
+
 **Code.** `propeller_at_power` in `src/propeller.c` inverts the strictly
 increasing power equation $P = 2\rho A u(V+u)^2$ with bisection. In the
 terminal experiment, flight speed, drag, and mass stay fixed. The ideal
