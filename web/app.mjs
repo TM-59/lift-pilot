@@ -1543,7 +1543,7 @@ const help = window.TmHelp.mount({
     accumulator = 0;
     render();
   },
-  place: () => [ferry, state?.hop, state?.scene, paused, $('welcome').hidden, lang()],
+  place: () => [ferry, state?.hop, state?.scene, $('welcome').hidden, lang()],
   clock: () => state?.time ?? 0,
   play: () => {
     startFerry();
