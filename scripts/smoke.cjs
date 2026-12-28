@@ -381,16 +381,16 @@ const HEAVY = ['buyer', 'mill', 'doors'];
  * @param {import('playwright').Page} page
  */
 async function readScene(page) {
-  let lines = 1;
+  const lines = [];
   while ((await page.locator('#story-options .first').textContent()) === 'Next') {
     check(
       (await page.locator('#story-text p:not(.note):not(.choice-hint)').count()) === 1,
       'one voice at a time',
     );
+    lines.push(await page.locator('#story-text').textContent());
     await page.locator('#story-options .first').click();
-    lines++;
   }
-  return lines;
+  return lines.join(' ');
 }
 /**
  * @param {import('playwright').BrowserContext} context
@@ -421,6 +421,7 @@ async function flyFerry(context, origin, track, path) {
     frames = 0;
   /** @type {Set<string>} the landing moments already photographed (#66) */
   const cheerShots = new Set();
+  let told = '';
   if (path.shots) fs.mkdirSync('build/cheer-shots', { recursive: true });
   while (frames++ < 6000) {
     snap = await snapshot(page);
@@ -452,7 +453,7 @@ async function flyFerry(context, origin, track, path) {
         );
         if (path.shots && id === 'mill') await capture(page, 'ferry-mill');
       }
-      await readScene(page);
+      told = await readScene(page);
       if (id === 'coast') {
         // The yard (#68): every hop and the totals, written plainly.
         check(
@@ -544,7 +545,7 @@ async function flyFerry(context, origin, track, path) {
     `first appearances explained once: ${snap.firstLog.join(',')}`,
   );
   const ending = path.mill === 0 ? 'reading glasses' : 'logbook under your arm';
-  check((snap.sceneText ?? '').includes(ending), `ending for mill=${path.mill}`);
+  check(told.includes(ending), `ending for mill=${path.mill}`);
   check(snap.pulled === path.mill && snap.route === path.weir, 'choices reached C');
   if (path.shots) await capture(page, 'ferry-ending');
   const result = {
