@@ -47,7 +47,9 @@ It has the terminal version, CSV/SVG/GIF output, and a browser version that runs
 ## Exception for the original M4 artwork
 
 Original glider and airfield artwork from Codex built-in image_gen is allowed.
-It is drawn as the browser glider sprite and the backgrounds. No designs from existing works, third-party images,
+It is drawn as the browser glider sprite and the backgrounds. The scene pictures `assets/art/scene-*.jpg` (#118) are
+compositions of that artwork (hangar, weir, orchard, mill) and original pictures from FLUX.2 klein 4B (Apache-2.0) on a local CPU,
+without an API key (buyer, doors, end0, end1). No designs from existing works, third-party images,
 external audio or external fonts. Keep the distribution, artwork included, at 10,000,000 B or less.
 
 ## Branches
