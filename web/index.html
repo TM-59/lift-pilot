@@ -41,13 +41,16 @@
         </div>
         <div class="view-corner" id="view-corner">STILL AIR · LONGITUDINAL FLIGHT</div>
         <div id="welcome" hidden>
+          <div class="title-art" aria-hidden="true"><img class="title-plane" src="art/glider-sprite.png" alt=""></div>
           <p class="eyebrow" data-i18n="exp.ferry">THE LAST FERRY</p>
           <h3 data-i18n="welcome.title">Fly the club's last motor glider down the valley.</h3>
           <p data-i18n="welcome.text">Five hops, strip to strip, to the buyer on the coast. The same flight model as the laboratory below.</p>
           <button type="button" id="welcome-start" class="go" disabled><span data-i18n="welcome.start">Fly the last ferry</span> <span aria-hidden="true">↗</span></button>
           <button type="button" id="welcome-lab" class="quiet-button" disabled data-i18n="welcome.lab">Open the flight laboratory instead</button>
+          <button type="button" id="records-open">Records 0%</button>
         </div>
         <div id="story" hidden aria-live="polite">
+          <img id="story-art" alt="">
           <h3 id="story-title">Scene</h3>
           <div id="story-result" hidden></div>
           <div id="story-text"></div>
@@ -126,6 +129,10 @@
   </section>
   <section id="field-notes" class="field-notes"><p class="eyebrow" data-i18n="notes.eyebrow">FIELD NOTES</p><div><h2 data-i18n="notes.h2">Height is energy in reserve.</h2><p data-i18n="notes.p1">Raise the nose and speed can become height. Go beyond the stall angle and lift falls while drag rises. The speed–height experiment adds 10% airspeed to a trimmed glide; the measured trace shows the resulting phugoid.</p></div><div><h3 data-i18n="notes.h3">A deliberately small model</h3><p data-i18n="notes.p2">Point-mass motion, RK4 at 0.02 s, constant air density and a parabolic drag polar. No thermals or roll; pitch-rate dynamics only in the pitch laboratory, which is a separate rigid-body model. In the last ferry, wind and sinking air move the whole air mass at a constant speed; the glider's equations are the same. Flight simulation for exploration; not flight instruction.</p><a href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/lift-to-drag-l-d-ratio/" target="_blank" rel="noreferrer" data-i18n="notes.link">Read about lift / drag at NASA ↗</a></div></section>
 </main>
+<dialog id="records" aria-labelledby="records-title">
+  <div class="records-top"><h2 id="records-title">Records</h2><button type="button" id="records-back" data-i18n="rec.back">Back</button></div>
+  <div id="records-body"></div>
+</dialog>
 <dialog id="howto" aria-labelledby="howto-title">
   <h2 id="howto-title" data-i18n="howto.title">Controls and practice</h2>
   <ul>

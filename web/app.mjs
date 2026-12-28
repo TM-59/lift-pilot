@@ -2,6 +2,7 @@ import { BgmPlayer, cue } from './bgm.mjs';
 import { icons, text } from './help_text.mjs';
 import { firstLang, lang, missing, onLang, setLang, t } from './i18n.mjs';
 import createFlight from './physics.mjs';
+import * as Records from './records.mjs';
 
 /* Only presentation and input live here. Every state value, integration step and story number is C. */
 /** @param {string} id */
@@ -264,6 +265,7 @@ function reset(mode = 0, run = false) {
   render();
 }
 function startFerry() {
+  beat = 0;
   setMode(true);
   core()._fw_reset();
   cheerLog.length = 0;
@@ -335,12 +337,30 @@ function toggle() {
 }
 
 // ------------------------------------------------------------------ scenes
+// One voice at a time (#116): a scene is read line by line. A person's line has a name tag and a bubble, narration
+// has neither, and the numbers (the hop's record, what changes next) sit on their own plate. The answers come
+// with the last line; "Skip to the answer" goes there at once.
+let beat = 0;
+/** @typedef {{ who: string, words: string } | { plate: true }} Beat */
+/** @param {(typeof SCENES)[number]} s @returns {Beat[]} */
+function beatsOf(s) {
+  if (s.endings)
+    return [
+      ...s.endings[state?.ending === 0 ? 0 : 1].map((words) => ({ who: '', words })),
+      { plate: /** @type {const} */ (true) },
+    ];
+  return (s.lines ?? []).map(([who, words]) => ({ who, words }));
+}
+/** The picture of a scene: assets/art/scene-<id>.jpg; the yard has one for each ending.
+ * @param {(typeof SCENES)[number]} s */
+const sceneKey = (s) => (s.endings ? `end${state?.ending === 0 ? 0 : 1}` : s.id);
 /** @param {boolean} [relang] the language changed: write the open scene again without logging it twice */
 function showScene(relang = false) {
   if (!state) return;
   const box = $('story');
   const index = inScene() ? state.scene : -1;
   if (index === shownScene && !relang) return;
+  if (index !== shownScene) beat = 0;
   shownScene = index;
   if (index < 0) {
     box.hidden = true;
@@ -350,6 +370,7 @@ function showScene(relang = false) {
   box.hidden = false;
   box.className = s.heavy ? 'heavy' : s.endings ? 'ending' : '';
   box.dataset.scene = s.id;
+  $as('story-art', HTMLImageElement).src = `art/scene-${sceneKey(s)}.jpg`;
   // The C ferry clears its banner when a heavy scene opens; a scene on screen always hides the banner here.
   if (s.heavy && !relang)
     heavyLog.push({
@@ -360,30 +381,57 @@ function showScene(relang = false) {
     });
   $('banner').hidden = true;
   $('story-title').textContent = t(s.title);
+  showBeat();
+}
+/** @param {string} label @param {() => void} run @param {string} [name] the class of the button */
+function storyButton(label, run, name) {
+  const button = document.createElement('button');
+  button.textContent = label;
+  if (name) button.className = name;
+  button.addEventListener('click', run);
+  $('story-options').append(button);
+  return button;
+}
+function showBeat() {
+  if (!state || !inScene()) return;
+  const s = SCENES[state.scene],
+    beats = beatsOf(s),
+    now = beats[beat],
+    end = beat === beats.length - 1;
   const text = $('story-text');
   text.replaceChildren();
-  const lines = s.endings
-    ? s.endings[state.ending === 0 ? 0 : 1].map((line) => ['', line])
-    : (s.lines ?? []);
-  for (const [who, words] of lines) {
+  $('story-options').replaceChildren();
+  const plate = 'plate' in now;
+  $('story').dataset.voice = plate ? 'plate' : now.who ? 'speech' : 'narration';
+  if (!plate) {
     const p = document.createElement('p');
-    if (who) {
+    p.append(t(now.words));
+    if (now.who) {
       const b = document.createElement('b');
-      b.textContent = t(who);
-      p.append(b, ' ');
-    } else p.className = 'narration';
-    p.append(t(words));
-    text.append(p);
+      b.textContent = t(now.who);
+      b.dataset.who = now.who.slice(4);
+      p.className = 'speech';
+      text.append(b, p);
+    } else {
+      p.className = 'narration';
+      text.append(p);
+    }
   }
-  showResult(s);
+  // The hop's record opens the scene; the yard's table is its last page.
+  if (s.endings ? plate : beat === 0) showResult(s);
+  else $('story-result').hidden = true;
+  if (!end) {
+    storyButton(t('story.next'), () => readOn(beat + 1), 'first');
+    if (beats.length - beat > 2)
+      storyButton(t('story.skip'), () => readOn(beats.length - 1), 'quiet-button');
+    return;
+  }
   if (s.note) {
     const p = document.createElement('p');
     p.className = 'note';
     p.textContent = t(s.note);
     text.append(p);
   }
-  const options = $('story-options');
-  options.replaceChildren();
   // The first scene with a real choice says what a choice is (#71), once per page.
   if (s.options.length > 1 && !firstSeen.has('choice')) {
     firstSeen.add('choice');
@@ -394,13 +442,19 @@ function showScene(relang = false) {
     text.append(hint);
   }
   s.options.forEach((label, option) => {
-    const button = document.createElement('button');
-    button.textContent = t(label);
-    if (!option) button.className = 'first';
-    button.addEventListener('click', () => answer(option));
-    options.append(button);
+    storyButton(t(label), () => answer(option), option ? '' : 'first');
   });
-  box.scrollTop = 0;
+  learn(`scene.${sceneKey(s)}`);
+}
+/** @param {number} next */
+function readOn(next) {
+  beat = next;
+  showBeat();
+  render();
+  document.querySelector('#story-options button')?.scrollIntoView({ block: 'nearest' });
+  /** @type {HTMLElement | null} */ (document.querySelector('#story-options button'))?.focus({
+    preventScroll: true,
+  });
 }
 /** @param {number} option */
 function answer(option) {
@@ -409,6 +463,7 @@ function answer(option) {
     startFerry();
     return;
   }
+  if (SCENES[state.scene].id === 'weir') learn(option ? 'way.ridge' : 'way.quarry');
   core()._fw_answer(option);
   state = read();
   if (!state.motor) throttle = 0;
@@ -423,6 +478,112 @@ function answer(option) {
   syncControls();
   render();
 }
+
+// ------------------------------------------------------------------ records and the title (docs/records.md)
+// Only the Records are kept on this device, under their own key; the flight, the practice and the language are not.
+let records = Records.parse(null);
+try {
+  records = Records.parse(localStorage.getItem(Records.KEY));
+} catch {
+  // Without storage the records last as long as the page.
+}
+function keepRecords() {
+  try {
+    localStorage.setItem(Records.KEY, Records.text(records));
+  } catch {
+    // Same: the page still works.
+  }
+  showTitle();
+}
+/** @param {string} id */
+function learn(id) {
+  if (Records.add(records, id)) keepRecords();
+}
+/** A manual approach counts when C says it landed (status 1). */
+const landedWell = () => (state?.status === 1 ? 'lab.land' : '');
+function showTitle() {
+  $('welcome').dataset.stage = String(Records.stage(records));
+  $('records-open').textContent = t('rec.button', { p: Records.tally(records).percent });
+  $('records-open').classList.toggle(
+    'fresh',
+    [...records.open].some((id) => !records.shown.has(id)),
+  );
+}
+const SHAPES = {
+  strips: 'M2 28 12 4h8l10 24zM15 7h2v4h-2zM14.5 13h3v5h-3zM14 20h4v6h-4z',
+  scenes: 'M4 6h24v16H15l-6 6v-6H4z',
+  feats: 'M16 3l4 8 9 1-6.5 6 1.5 9-8-4-8 4 1.5-9L3 12l9-1z',
+  lab: 'M12 3h8v3h-1v7l7 13H6l7-13V6h-1z',
+};
+/** @param {Records.Shelf} shelf */
+function shape(shelf) {
+  const NS = 'http://www.w3.org/2000/svg',
+    svg = document.createElementNS(NS, 'svg'),
+    path = document.createElementNS(NS, 'path');
+  svg.setAttribute('viewBox', '0 0 32 32');
+  svg.setAttribute('aria-hidden', 'true');
+  path.setAttribute('d', SHAPES[shelf]);
+  svg.append(path);
+  return svg;
+}
+/** @param {Records.Card} c */
+function recordCard(c) {
+  const li = document.createElement('li'),
+    pic = document.createElement('span'),
+    words = document.createElement('span'),
+    name = document.createElement('strong'),
+    note = document.createElement('span');
+  li.className = c.open ? 'card' : 'card closed';
+  pic.className = 'pic';
+  words.className = 'words';
+  name.textContent = c.open ? t(`rec.${c.id}.name`) : t('rec.hidden');
+  note.textContent = c.open ? t(`rec.${c.id}.note`) : t(c.clue);
+  if (c.open && c.shelf === 'scenes') {
+    const img = document.createElement('img');
+    img.src = `art/scene-${c.id.slice(6)}.jpg`;
+    img.alt = '';
+    li.classList.add('wide');
+    pic.append(img);
+  } else pic.append(shape(c.shelf));
+  words.append(name, note);
+  li.append(pic, words);
+  if (c.open && c.fresh) {
+    const em = document.createElement('em');
+    em.textContent = t('rec.new');
+    li.append(em);
+  }
+  return li;
+}
+function drawRecords() {
+  $('records-title').textContent = t('rec.title', { p: Records.tally(records).percent });
+  $('records-body').replaceChildren(
+    ...Records.SHELVES.map((shelf) => {
+      const section = document.createElement('section'),
+        head = document.createElement('h3'),
+        count = document.createElement('span'),
+        list = document.createElement('ul'),
+        n = Records.tally(records, shelf);
+      count.textContent = t('rec.count', { n: n.open, all: n.all });
+      head.append(t(`rec.shelf.${shelf}`), count);
+      list.append(...Records.cards(records, shelf).map(recordCard));
+      section.append(head, list);
+      return section;
+    }),
+  );
+}
+const recordsPage = $as('records', HTMLDialogElement);
+$('records-open').addEventListener('click', () => {
+  drawRecords();
+  recordsPage.showModal();
+  recordsPage.scrollTop = 0;
+});
+$('records-back').addEventListener('click', () => recordsPage.close());
+recordsPage.addEventListener('close', () => {
+  for (const id of records.open) records.shown.add(id);
+  keepRecords();
+});
+for (const id of ['pl-step', 'pl-kick']) $(id).addEventListener('click', () => learn('lab.pitch'));
+showTitle();
 
 // ------------------------------------------------------------------ input
 $('toggle').addEventListener('click', toggle);
@@ -842,7 +1003,10 @@ function advancePractice() {
   if (!used) return;
   practice.step++;
   practice.base = state.command;
-  if (practice.step === 4) practice.doneAt = state.time;
+  if (practice.step === 4) {
+    practice.doneAt = state.time;
+    learn('lab.practice');
+  }
 }
 /** @returns {{ goal: string, next: string, tone: string, target: string | null } | null} */
 function practiceStep() {
@@ -959,6 +1123,8 @@ function logHop(kind, outs) {
     scene: inScene() ? SCENES[state.scene].id : null,
   });
   hopStart = state.time;
+  Records.hop(records, hopLog);
+  keepRecords();
 }
 /** @param {number} seconds */
 const clockOf = (seconds) =>
@@ -1421,6 +1587,8 @@ function frame(timestamp) {
       } else {
         engine._lp_step(1);
         state = read();
+        if (done())
+          learn(state.mode === 1 ? 'lab.glide' : state.mode === 2 ? 'lab.phugoid' : landedWell());
       }
       accumulator -= 0.02;
       if (state.time - sampleTime >= 0.2 || done()) {
@@ -1522,6 +1690,7 @@ onLang((now) => {
   langButton.lang = now === 'ja' ? 'en' : 'ja';
   langButton.setAttribute('aria-pressed', String(now === 'ja'));
   if (inScene()) showScene(true);
+  showTitle();
   render();
 });
 langButton.addEventListener('click', () => setLang(lang() === 'ja' ? 'en' : 'ja'));
