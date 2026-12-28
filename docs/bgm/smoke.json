@@ -10,7 +10,7 @@
     "track": "valley",
     "gain": 1
    },
-   "level": -17.5,
+   "level": -20.3,
    "gain": 0.45
   },
   {
@@ -19,7 +19,7 @@
     "track": "story",
     "gain": 0.7
    },
-   "level": -30.5,
+   "level": -32.2,
    "gain": 0.315
   },
   {
@@ -32,7 +32,7 @@
     "track": "hop",
     "gain": 1
    },
-   "level": -24.7,
+   "level": -23.9,
    "gain": 0.45
   },
   {
@@ -42,21 +42,21 @@
     0.18000000000000002
    ],
    "level": [
-    -24.7,
-    -40.3
+    -23.9,
+    -46.2
    ]
   },
   {
    "what": "♪ mutes and restores",
    "size": {
     "x": 1188,
-    "y": -525,
+    "y": -258,
     "width": 44,
     "height": 44
    },
    "level": [
     -120,
-    -45.9
+    -45.7
    ]
   },
   {
@@ -64,17 +64,17 @@
   },
   {
    "what": "dist bytes",
-   "bytes": 3257212
+   "bytes": 3902576
   }
  ],
  "fetched": [
   "list.json",
   "valley.ogg",
-  "story.ogg",
   "hop.ogg",
+  "story.ogg",
   "yard.ogg"
  ],
  "ok": true,
- "seconds": 20.5,
- "when": "2026-11-27T01:34:31.577Z"
+ "seconds": 21.2,
+ "when": "2026-12-28T06:14:31.575Z"
 }
