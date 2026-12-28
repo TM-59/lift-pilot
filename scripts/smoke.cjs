@@ -1,4 +1,8 @@
-/* Local verification: native/WASM comparison, real controls and actual screenshots. */
+/* Local verification: native/WASM comparison, real controls and actual screenshots.
+ *   node scripts/smoke.cjs                 every group, writes docs/validation.json
+ *   node scripts/smoke.cjs lab,ferry-weir  these groups only, writes build/smoke/<group>.json
+ *   node scripts/smoke.cjs --merge         docs/validation.json from the parts; fails when one is missing or older than dist
+ */
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -144,9 +148,66 @@ async function compareWasm() {
   return { rows: row, fields: rows[0].length - 2, maxError, tolerance: 1e-8, pitch };
 }
 
-async function run() {
-  const started = performance.now(),
-    equivalence = await compareWasm();
+/**
+ * The groups of the smoke. Each runs on its own page, so they can be run apart; together they are the whole smoke.
+ * @type {Record<string, (at: { browser: import('playwright').Browser, context: import('playwright').BrowserContext, origin: string, track: (page: import('playwright').Page) => void }) => Promise<Record<string, unknown>>>}
+ */
+const GROUPS = {
+  lab: async ({ browser, context, origin, track }) => ({
+    equivalence: await compareWasm(),
+    ...(await labCheck(browser, context, origin, track)),
+  }),
+  'ferry-orchard': async ({ context, origin, track }) =>
+    flyFerry(context, origin, track, { weir: 0, mill: 0, shots: true }),
+  'ferry-weir': async ({ context, origin, track }) =>
+    flyFerry(context, origin, track, { weir: 1, mill: 1, shots: false }),
+  phone: async ({ browser, origin, track }) => ferryPhone(browser, origin, track),
+  guide: async ({ browser, origin, track }) => guideCheck(browser, origin, track),
+  pitchLab: async ({ browser, origin, track }) => pitchLabCheck(browser, origin, track),
+  language: async ({ browser, origin, track }) => langCheck(browser, origin, track),
+  practice: async ({ browser, origin, track }) => practiceCheck(browser, origin, track),
+};
+const PARTS = 'build/smoke';
+/** @typedef {{ checks: number, seconds: number, errors: number, externalRequests: number, result: Record<string, unknown> }} Part */
+/** @param {Record<string, Part>} parts */
+function writeResult(parts) {
+  /** @param {(part: Part) => number} value */
+  const sum = (value) => Object.values(parts).reduce((total, part) => total + value(part), 0);
+  const result = {
+    checks: sum((part) => part.checks),
+    seconds: sum((part) => part.seconds),
+    errors: sum((part) => part.errors),
+    externalRequests: sum((part) => part.externalRequests),
+    ...parts.lab.result,
+    ferry: [parts['ferry-orchard'].result, parts['ferry-weir'].result],
+    phone: parts.phone.result,
+    guide: parts.guide.result,
+    pitchLab: parts.pitchLab.result,
+    language: parts.language.result,
+    practice: parts.practice.result,
+    screenshots: fs
+      .readdirSync('docs/images')
+      .filter((file) => file.endsWith('.jpg'))
+      .sort(),
+  };
+  fs.writeFileSync('docs/validation.json', `${JSON.stringify(result, null, 2)}\n`);
+  console.log(JSON.stringify(result, null, 2));
+}
+function merge() {
+  const built = fs.statSync('dist/index.html').mtimeMs;
+  /** @type {Record<string, Part>} */
+  const parts = {};
+  for (const name of Object.keys(GROUPS)) {
+    const file = `${PARTS}/${name}.json`;
+    assert.ok(fs.existsSync(file), `${name} has not passed yet`);
+    assert.ok(fs.statSync(file).mtimeMs > built, `${name} is older than dist`);
+    parts[name] = JSON.parse(fs.readFileSync(file, 'utf8'));
+  }
+  writeResult(parts);
+}
+/** @param {string[]} names */
+async function run(names) {
+  for (const name of names) assert.ok(name in GROUPS, `no such group: ${name}`);
   fs.mkdirSync('docs/images', { recursive: true });
   await new Promise((resolve, reject) => {
     server.once('error', reject);
@@ -174,6 +235,36 @@ async function run() {
       if (!req.url().startsWith(origin) && !req.url().startsWith('data:')) external.push(req.url());
     });
   };
+  fs.mkdirSync(PARTS, { recursive: true });
+  /** @type {Record<string, Part>} */
+  const parts = {};
+  for (const name of names) {
+    const started = performance.now(),
+      earlier = checks;
+    fs.rmSync(`${PARTS}/${name}.json`, { force: true });
+    const result = await GROUPS[name]({ browser, context, origin, track });
+    check(errors.length === 0, `${name}: console/page errors ${errors.join(';')}`);
+    check(external.length === 0, `${name}: no external requests`);
+    parts[name] = {
+      checks: checks - earlier,
+      seconds: (performance.now() - started) / 1000,
+      errors: errors.length,
+      externalRequests: external.length,
+      result,
+    };
+    fs.writeFileSync(`${PARTS}/${name}.json`, `${JSON.stringify(parts[name], null, 2)}\n`);
+    console.log(`${name}: ${parts[name].checks} checks, ${parts[name].seconds.toFixed(0)} s`);
+  }
+  if (names.length === Object.keys(GROUPS).length) writeResult(parts);
+}
+// The laboratory page: keyboard and buttons, the demonstrations, a phone, and what is left when art or WASM fails.
+/**
+ * @param {import('playwright').Browser} browser
+ * @param {import('playwright').BrowserContext} context
+ * @param {string} origin
+ * @param {(page: import('playwright').Page) => void} track
+ */
+async function labCheck(browser, context, origin, track) {
   const before = await context.newPage();
   const terminal = execFileSync('./lift-pilot', ['--snapshot'], { encoding: 'utf8' });
   await before.setContent(
@@ -330,25 +421,7 @@ async function run() {
     'WASM failure disables the pitch laboratory',
   );
   await broken.close();
-  const ferryRuns = [];
-  for (const path of [
-    { weir: 0, mill: 0, shots: true },
-    { weir: 1, mill: 1, shots: false },
-  ])
-    ferryRuns.push(await flyFerry(context, origin, track, path));
-  const phone = await ferryPhone(browser, origin, track);
-  const guide = await guideCheck(browser, origin, track);
-  const pitchLab = await pitchLabCheck(browser, origin, track);
-  const language = await langCheck(browser, origin, track);
-  const practice = await practiceCheck(browser, origin, track);
-  check(errors.length === 0, `console/page errors ${errors.join(';')}`);
-  check(external.length === 0, 'no external requests');
-  const result = {
-    checks,
-    seconds: (performance.now() - started) / 1000,
-    equivalence,
-    errors: errors.length,
-    externalRequests: external.length,
+  return {
     landing: {
       time: landing.time,
       x: landing.x,
@@ -358,24 +431,28 @@ async function run() {
     },
     manual: { time: manual.time, command: manual.command, throttle: manual.throttle },
     phugoid: { time: phugoid.time, samples: phugoid.samples },
-    ferry: ferryRuns,
-    phone,
-    guide,
-    pitchLab,
-    language,
-    practice,
-    screenshots: fs
-      .readdirSync('docs/images')
-      .filter((file) => file.endsWith('.jpg'))
-      .sort(),
   };
-  fs.writeFileSync('docs/validation.json', `${JSON.stringify(result, null, 2)}\n`);
-  console.log(JSON.stringify(result, null, 2));
 }
 // The last ferry, flown through the page with real clicks and the real sliders: a simple pilot that reads the
 // glide gauges on screen (motor on when the glide needed is steeper than the glide being made, if there is a motor).
 const ORDER = ['hangar', 'weir', 'orchard', 'buyer', 'mill', 'doors', 'coast'];
 const HEAVY = ['buyer', 'mill', 'doors'];
+/**
+ * Reads a scene to its last line, one voice at a time (#116), until the answers are on screen.
+ * @param {import('playwright').Page} page
+ */
+async function readScene(page) {
+  const lines = [];
+  while ((await page.locator('#story-options .first').textContent()) === 'Next') {
+    check(
+      (await page.locator('#story-text p:not(.note):not(.choice-hint)').count()) === 1,
+      'one voice at a time',
+    );
+    lines.push(await page.locator('#story-text').textContent());
+    await page.locator('#story-options .first').click();
+  }
+  return lines.join(' ');
+}
 /**
  * @param {import('playwright').BrowserContext} context
  * @param {string} origin
@@ -405,6 +482,7 @@ async function flyFerry(context, origin, track, path) {
     frames = 0;
   /** @type {Set<string>} the landing moments already photographed (#66) */
   const cheerShots = new Set();
+  let told = '';
   if (path.shots) fs.mkdirSync('build/cheer-shots', { recursive: true });
   while (frames++ < 6000) {
     snap = await snapshot(page);
@@ -436,6 +514,7 @@ async function flyFerry(context, origin, track, path) {
         );
         if (path.shots && id === 'mill') await capture(page, 'ferry-mill');
       }
+      told = await readScene(page);
       if (id === 'coast') {
         // The yard (#68): every hop and the totals, written plainly.
         check(
@@ -527,7 +606,7 @@ async function flyFerry(context, origin, track, path) {
     `first appearances explained once: ${snap.firstLog.join(',')}`,
   );
   const ending = path.mill === 0 ? 'reading glasses' : 'logbook under your arm';
-  check((snap.sceneText ?? '').includes(ending), `ending for mill=${path.mill}`);
+  check(told.includes(ending), `ending for mill=${path.mill}`);
   check(snap.pulled === path.mill && snap.route === path.weir, 'choices reached C');
   if (path.shots) await capture(page, 'ferry-ending');
   const result = {
@@ -595,6 +674,7 @@ async function ferryPhone(browser, origin, track) {
       sizes.font >= 14 && sizes.target >= 44 && !sizes.overflow && sizes.area >= 0.5,
       `${name}: scene text ${sizes.font}px, answers ${sizes.target}px, view ${sizes.area}`,
     );
+    await page.locator('#story-options .quiet-button').tap();
     await page.locator('#story-options button').first().tap();
     await page.clock.runFor(2000);
     const snap = await snapshot(page);
@@ -603,7 +683,7 @@ async function ferryPhone(browser, origin, track) {
         !snap.sceneId &&
         snap.time > 1 &&
         (await page.evaluate(() => window.__tmGate?.goal())),
-      `${name}: one tap takes off`,
+      `${name}: the skip and one tap take off`,
     );
     if (name === 'portrait') await capture(page, 'mobile-ferry');
     out[name] = sizes;
@@ -703,6 +783,7 @@ async function guideCheck(browser, origin, track) {
     const states = { welcome: await measure(page) };
     await page.locator('#welcome-start').click();
     states.scene = await measure(page);
+    await readScene(page);
     await page.locator('#story-options button').first().click();
     await page.clock.runFor(2000);
     states.glide = await measure(page);
@@ -777,7 +858,11 @@ async function guideCheck(browser, origin, track) {
   await ctx.close();
   return out;
 }
-run()
+const wanted = process.argv[2];
+(wanted === '--merge'
+  ? Promise.resolve().then(merge)
+  : run(wanted ? wanted.split(',') : Object.keys(GROUPS))
+)
   .catch((error) => {
     console.error(error);
     process.exitCode = 1;
@@ -885,9 +970,18 @@ async function practiceCheck(browser, origin, track) {
       skipped.practice === 5 &&
         skipped.guide.tone !== 'coach' &&
         !(await page.locator('#coach-skip').isVisible()) &&
-        (await page.evaluate(() => localStorage.length + sessionStorage.length)) === 0,
-      `${name}: the practice can be skipped and nothing is stored`,
+        // Only the Records may stay on the device (docs/records.md).
+        (await page.evaluate(
+          () =>
+            sessionStorage.length === 0 &&
+            Object.keys(localStorage).every((key) => key === 'lift-pilot.records.v1'),
+        )),
+      `${name}: the practice can be skipped and only the Records are stored`,
     );
+    // The finished practice opened its card, but a new page starts the practice from the beginning again.
+    await ready(page, page.url());
+    const fresh = (await snapshot(page)).practice;
+    check(fresh === -1, `${name}: a new page forgets the practice (${fresh})`);
     out[name] = { lang, asked: asked.join(' ') };
     await ctx.close();
   }
@@ -972,7 +1066,7 @@ async function langCheck(browser, origin, track) {
     await page.locator('#welcome-start').click();
     check(
       (await page.locator('#story-title').textContent()) === '上の原っぱ、日の出前' &&
-        (await page.locator('#story-options button').first().textContent()) === '離陸する',
+        (await page.locator('#story-options button').first().textContent()) === '次へ',
       `${name}: the first scene in Japanese`,
     );
     await page.locator('#lang').click();
