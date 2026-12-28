@@ -377,6 +377,22 @@ async function run() {
 const ORDER = ['hangar', 'weir', 'orchard', 'buyer', 'mill', 'doors', 'coast'];
 const HEAVY = ['buyer', 'mill', 'doors'];
 /**
+ * Reads a scene to its last line, one voice at a time (#116), until the answers are on screen.
+ * @param {import('playwright').Page} page
+ */
+async function readScene(page) {
+  let lines = 1;
+  while ((await page.locator('#story-options .first').textContent()) === 'Next') {
+    check(
+      (await page.locator('#story-text p:not(.note):not(.choice-hint)').count()) === 1,
+      'one voice at a time',
+    );
+    await page.locator('#story-options .first').click();
+    lines++;
+  }
+  return lines;
+}
+/**
  * @param {import('playwright').BrowserContext} context
  * @param {string} origin
  * @param {(page: import('playwright').Page) => void} track
@@ -436,6 +452,7 @@ async function flyFerry(context, origin, track, path) {
         );
         if (path.shots && id === 'mill') await capture(page, 'ferry-mill');
       }
+      await readScene(page);
       if (id === 'coast') {
         // The yard (#68): every hop and the totals, written plainly.
         check(
@@ -595,6 +612,7 @@ async function ferryPhone(browser, origin, track) {
       sizes.font >= 14 && sizes.target >= 44 && !sizes.overflow && sizes.area >= 0.5,
       `${name}: scene text ${sizes.font}px, answers ${sizes.target}px, view ${sizes.area}`,
     );
+    await page.locator('#story-options .quiet-button').tap();
     await page.locator('#story-options button').first().tap();
     await page.clock.runFor(2000);
     const snap = await snapshot(page);
@@ -603,7 +621,7 @@ async function ferryPhone(browser, origin, track) {
         !snap.sceneId &&
         snap.time > 1 &&
         (await page.evaluate(() => window.__tmGate?.goal())),
-      `${name}: one tap takes off`,
+      `${name}: the skip and one tap take off`,
     );
     if (name === 'portrait') await capture(page, 'mobile-ferry');
     out[name] = sizes;
@@ -703,6 +721,7 @@ async function guideCheck(browser, origin, track) {
     const states = { welcome: await measure(page) };
     await page.locator('#welcome-start').click();
     states.scene = await measure(page);
+    await readScene(page);
     await page.locator('#story-options button').first().click();
     await page.clock.runFor(2000);
     states.glide = await measure(page);
@@ -972,7 +991,7 @@ async function langCheck(browser, origin, track) {
     await page.locator('#welcome-start').click();
     check(
       (await page.locator('#story-title').textContent()) === '上の原っぱ、日の出前' &&
-        (await page.locator('#story-options button').first().textContent()) === '離陸する',
+        (await page.locator('#story-options button').first().textContent()) === '次へ',
       `${name}: the first scene in Japanese`,
     );
     await page.locator('#lang').click();
