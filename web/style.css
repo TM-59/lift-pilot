@@ -1938,10 +1938,13 @@
   background: #c98a2e;
 }
 @media (max-width: 760px) and (orientation: portrait) {
-  #welcome:not([hidden]) {
-    justify-content: flex-end;
+  #welcome {
+    --x: 34%;
+    --y: 62%;
+    --size: 38%;
   }
   #welcome:not([hidden]) {
+    justify-content: flex-end;
     background: #f6f5ee;
   }
   .title-art {
@@ -1950,11 +1953,6 @@
   }
   .title-art::after {
     background: linear-gradient(transparent 82%, #f6f5ee);
-  }
-  #welcome {
-    --x: 34%;
-    --y: 62%;
-    --size: 38%;
   }
   #welcome[data-stage="1"] {
     --x: 34%;
@@ -2086,6 +2084,13 @@
   fill: #000;
 }
 @media (max-height: 480px) {
+  #story-text {
+    padding-top: 14px;
+  }
+  #welcome > p:not(.eyebrow),
+  #welcome .eyebrow {
+    display: none;
+  }
   #story #story-title {
     margin-top: 6px;
     font-size: 15px;
@@ -2093,15 +2098,8 @@
   #story #story-text p {
     font-size: 15px;
   }
-  #story-text {
-    padding-top: 14px;
-  }
   #story #story-options {
     flex-wrap: nowrap;
-  }
-  #welcome > p:not(.eyebrow),
-  #welcome .eyebrow {
-    display: none;
   }
 }
 
