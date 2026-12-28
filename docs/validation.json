@@ -1,6 +1,8 @@
 {
-  "checks": 246,
-  "seconds": 1566.1442124330001,
+  "checks": 323,
+  "seconds": 1204.6866798039998,
+  "errors": 0,
+  "externalRequests": 0,
   "equivalence": {
     "rows": 903,
     "fields": 18,
@@ -14,8 +16,6 @@
       "trimAfterStep": 5.454545454545455
     }
   },
-  "errors": 0,
-  "externalRequests": 0,
   "landing": {
     "time": 93.41999999999855,
     "x": 2676.4378148221003,
@@ -24,7 +24,7 @@
     "onRunway": 1
   },
   "manual": {
-    "time": 1.520000000000001,
+    "time": 1.540000000000001,
     "command": 5,
     "throttle": 0.05
   },
@@ -39,10 +39,10 @@
         "mill": 0
       },
       "scenes": 7,
-      "time": 1318.5,
+      "time": 1320,
       "outlandings": 9,
       "trailered": 3,
-      "low": 9.8,
+      "low": 9.6,
       "moments": "out:1 out:1 trailer:1 out:2 out:2 trailer:2 landed:3 out:4 out:4 trailer:4 landed:5",
       "firsts": "approach battery choice sink wind nomotor strip"
     },
@@ -52,23 +52,23 @@
         "mill": 1
       },
       "scenes": 7,
-      "time": 987.6,
+      "time": 987.5,
       "outlandings": 9,
       "trailered": 3,
-      "low": 349.4,
+      "low": 346.6,
       "moments": "out:1 out:1 trailer:1 made:2 landed:3 out:4 out:4 trailer:4 out:5 out:5 trailer:5",
       "firsts": "approach battery choice wind sink strip"
     }
   ],
   "phone": {
     "portrait": {
-      "font": 14,
+      "font": 15,
       "target": 46,
       "area": 0.577,
       "overflow": false
     },
     "landscape": {
-      "font": 14,
+      "font": 15,
       "target": 46,
       "area": 0.573,
       "overflow": false
