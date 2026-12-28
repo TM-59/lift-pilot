@@ -117,7 +117,17 @@ const stored = (far) => {
             if (far !== 0 && far !== 4) continue;
             await page.click('#records-open');
             await snap(page, `records${far}-${view}-${lang}`, '#records');
+            // The page keeps the records in its close event, which comes after the click: wait for it,
+            // or it would write over the next stage.
+            const closed = page.evaluate(
+              () =>
+                new Promise((done) => {
+                  const page = document.querySelector('#records');
+                  page?.addEventListener('close', () => done(null), { once: true });
+                }),
+            );
             await page.click('#records-back');
+            await closed;
             assert.ok(await page.isVisible('#welcome-start'), 'back to the title');
           }
         if (pick('PARTS', 'title,scenes').includes('scenes')) {

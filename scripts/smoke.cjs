@@ -970,15 +970,18 @@ async function practiceCheck(browser, origin, track) {
       skipped.practice === 5 &&
         skipped.guide.tone !== 'coach' &&
         !(await page.locator('#coach-skip').isVisible()) &&
-        // Only the Records may stay on the device (docs/records.md), and they hold nothing about the practice.
+        // Only the Records may stay on the device (docs/records.md).
         (await page.evaluate(
           () =>
             sessionStorage.length === 0 &&
-            Object.keys(localStorage).every((key) => key === 'lift-pilot.records.v1') &&
-            !/practice|lang/.test(localStorage.getItem('lift-pilot.records.v1') ?? ''),
+            Object.keys(localStorage).every((key) => key === 'lift-pilot.records.v1'),
         )),
       `${name}: the practice can be skipped and only the Records are stored`,
     );
+    // The finished practice opened its card, but a new page starts the practice from the beginning again.
+    await ready(page, page.url());
+    const fresh = (await snapshot(page)).practice;
+    check(fresh === -1, `${name}: a new page forgets the practice (${fresh})`);
     out[name] = { lang, asked: asked.join(' ') };
     await ctx.close();
   }
