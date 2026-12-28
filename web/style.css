@@ -2087,6 +2087,9 @@
   #story-text {
     padding-top: 14px;
   }
+  #story #story-options {
+    flex-wrap: nowrap;
+  }
   #welcome > p:not(.eyebrow),
   #welcome .eyebrow {
     display: none;
