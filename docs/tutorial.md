@@ -1,7 +1,7 @@
 # Onboarding and tutorial (part B of parent #33)
 
 Only the drawing and guidance layer teaches (`guide()`, `practiceStep()` and `showFirst()` in `web/app.mjs`). The C values, the input path, the physics, the story's numbers and the bench do not change.
-What the player has "seen" during onboarding is kept only in page memory and is not saved (no localStorage, cookie or server). The text is `coach.*`, `demo.*` and `first.*` in `web/i18n.mjs` (en / ja).
+What the player has "seen" during onboarding is kept only in page memory and is not saved (the Records are the only thing kept on the device, see [records.md](records.md)). The text is `coach.*`, `demo.*` and `first.*` in `web/i18n.mjs` (en / ja).
 
 ## B1 (#69): use one control at a time on the first manual approach
 
