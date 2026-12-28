@@ -45,7 +45,7 @@ export const text = {
       'ゲームオーバーは無い。滑走路の外に降りるか、速く落ちすぎると、同じ区間をもう一度飛ぶ。',
       'やり直しても、使った電池は戻らない。',
       '同じ区間で 3 回失敗すると、車が次の滑走路まで運んでくれる。',
-      '何も保存しない。頁を閉じると最初からになる。',
+      '飛行は保存しない。頁を閉じると最初からになる。残るのは記録だけ。',
     ],
     unique: [
       ['滑空', 'モーターを使わずに、少しずつ下りながら進む事。'],
@@ -82,7 +82,7 @@ export const text = {
       'There is no game over. Land off the strip or come down too fast, and you fly the same hop again.',
       'Trying again does not refill the battery.',
       'After 3 misses on one hop, a trailer takes the plane on to the strip.',
-      'Nothing is saved. Closing the page starts over.',
+      'The flight is not saved: closing the page starts over. Only your Records stay.',
     ],
     unique: [
       ['Glide', 'Moving forward without the motor, losing a little height all the way.'],

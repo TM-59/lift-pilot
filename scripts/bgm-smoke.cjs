@@ -115,6 +115,7 @@ async function main() {
     await page.waitForFunction(() => window.liftView?.snapshot?.sceneId === 'hangar');
     const s0 = await audible('story');
     assert.equal(s0.cue.gain, 0.7);
+    await page.click('#story-options .quiet-button');
     await page.click('#story-options button');
     await page.waitForFunction(
       () => window.liftView?.snapshot?.sceneId === null && !window.liftView.snapshot.paused,

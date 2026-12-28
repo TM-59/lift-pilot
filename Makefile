@@ -9,7 +9,7 @@ EMCC    ?= emcc
 PYTHON  ?= python3
 PORT    ?= 4215
 
-.PHONY: all test bench story story-check web play smoke help-check plots clean theory-figs theory-check
+.PHONY: all test bench story story-check web play smoke help-check records-check plots clean theory-figs theory-check
 all: lift-pilot
 
 lift-pilot: $(SRC) src/main.c src/propeller.c src/propeller.h src/rocket.c src/rocket.h src/cruise.c src/cruise.h
@@ -86,7 +86,7 @@ bench: test_observer
 	./test_observer --trace > build/native-trace.csv
 
 web: dist/physics.mjs
-	cp web/index.html web/style.css web/app.mjs web/pitch-lab.mjs web/bgm.mjs web/i18n.mjs web/help.js web/help_text.mjs dist/
+	cp web/index.html web/style.css web/app.mjs web/pitch-lab.mjs web/bgm.mjs web/i18n.mjs web/records.mjs web/help.js web/help_text.mjs dist/
 	mkdir -p dist/bgm
 	cp web/bgm/* dist/bgm/
 	mkdir -p dist/art
@@ -106,7 +106,11 @@ play: web
 help-check:
 	node scripts/help-check.cjs
 
-smoke: web bench lift-pilot help-check
+# The records rules (web/records.mjs): percent, clues, storage, title stage.
+records-check:
+	node --test scripts/records.test.mjs
+
+smoke: web bench lift-pilot help-check records-check
 	node scripts/smoke.cjs
 
 # Regenerates the CSV and the SVG charts shown in the README.

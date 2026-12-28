@@ -169,6 +169,9 @@ make fmt                       # write the formatting back
 The smoke compares native and WASM trajectories for manual flight, trimmed landing and
 phugoid before exercising the UI, compares the WebAssembly pitch eigenvalues with the native ones,
 flies the ferry through both endings with real clicks, and drives the pitch laboratory at 1440, 1024, 390 and 844 px wide.
+The whole run takes about 40 minutes. After the `make` targets `smoke` needs, its groups can be run apart and joined:
+`node scripts/smoke.cjs lab,phone` runs the groups named (`lab`, `ferry-orchard`, `ferry-weir`, `phone`, `guide`, `pitchLab`,
+`language`, `practice`), and `node scripts/smoke.cjs --merge` writes `docs/validation.json` once all eight have passed on this `dist/`.
 CI runs only the C tests (`docker build .`) on pull requests; browser
 builds and captures stay local. Initial distribution, including art, is checked against
 10,000,000 B by `make web`. Human first-play evaluation, actual mobile hardware and
