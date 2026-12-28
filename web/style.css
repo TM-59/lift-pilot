@@ -1846,6 +1846,12 @@
   color: #e6e4da;
 }
 /* The title: the same valley, later in the day and further down it with every hop. */
+#welcome {
+  --light: linear-gradient(rgb(14 22 58 / 0.78), rgb(34 40 84 / 0.6) 60%, rgb(12 18 36 / 0.72));
+  --x: 66%;
+  --y: 73%;
+  --size: 17%;
+}
 #welcome:not([hidden]) {
   background: #c4d9dd;
 }
@@ -1876,12 +1882,6 @@
   left: var(--x);
   top: var(--y);
   transform: rotate(var(--tilt, 0deg));
-}
-#welcome {
-  --light: linear-gradient(rgb(14 22 58 / 0.78), rgb(34 40 84 / 0.6) 60%, rgb(12 18 36 / 0.72));
-  --x: 66%;
-  --y: 73%;
-  --size: 17%;
 }
 #welcome[data-stage="1"] {
   --light: linear-gradient(rgb(86 74 130 / 0.42), rgb(255 150 96 / 0.4) 62%, rgb(40 34 60 / 0.35));
