@@ -477,6 +477,9 @@ function answer(option) {
   showScene();
   syncControls();
   render();
+  // Reading on a low screen scrolls down to the button: bring the guide and the view back for the flight.
+  const view = $('guide').parentElement;
+  if (view && view.getBoundingClientRect().top < 0) view.scrollIntoView({ block: 'start' });
 }
 
 // ------------------------------------------------------------------ records and the title (docs/records.md)
