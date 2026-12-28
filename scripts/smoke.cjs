@@ -970,8 +970,14 @@ async function practiceCheck(browser, origin, track) {
       skipped.practice === 5 &&
         skipped.guide.tone !== 'coach' &&
         !(await page.locator('#coach-skip').isVisible()) &&
-        (await page.evaluate(() => localStorage.length + sessionStorage.length)) === 0,
-      `${name}: the practice can be skipped and nothing is stored`,
+        // Only the Records may stay on the device (docs/records.md), and they hold nothing about the practice.
+        (await page.evaluate(
+          () =>
+            sessionStorage.length === 0 &&
+            Object.keys(localStorage).every((key) => key === 'lift-pilot.records.v1') &&
+            !/practice|lang/.test(localStorage.getItem('lift-pilot.records.v1') ?? ''),
+        )),
+      `${name}: the practice can be skipped and only the Records are stored`,
     );
     out[name] = { lang, asked: asked.join(' ') };
     await ctx.close();
