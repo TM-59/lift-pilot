@@ -1741,11 +1741,20 @@
 }
 #story-art {
   position: absolute;
-  inset: 0;
+  inset: 0 0 auto;
   width: 100%;
-  height: 100%;
+  height: calc(100% - 104px);
   object-fit: cover;
-  object-position: 50% 38%;
+  object-position: 50% 76%;
+  mask-image: linear-gradient(#000 84%, transparent);
+}
+/* Where the subject is when the view is wide and low. */
+#story-art[src*="end0"] {
+  object-position: 50% 36%;
+}
+#story-art[src*="end1"],
+#story-art[src*="doors"] {
+  object-position: 50% 88%;
 }
 #story.heavy #story-art {
   filter: saturate(0.6) brightness(0.72);
