@@ -10,7 +10,7 @@ dev = [
     "clang-tidy==23.1.8",
     "ruff==0.17.8",
     "mypy==2.5.0",
-    "numpy==2.5.5",
+    "numpy==2.6.0",
 ]
 
 [tool.uv]
